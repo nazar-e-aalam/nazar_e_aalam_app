@@ -22,6 +22,7 @@ import 'helper/audio_service_helper.dart';
 import 'helper/get_di.dart' as di;
 import 'helper/route_helper.dart';
 import 'util/messages.dart';
+import 'view/screens/language/language_onboarding.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -277,7 +278,8 @@ class MyApp extends StatelessWidget {
                 ? getAppTheme(layout, true)
                 : getAppTheme(layout, false);
 
-            return Theme(
+            return LanguageOnboarding(
+              child: Theme(
               data: activeTheme,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: const SystemUiOverlayStyle(
@@ -297,7 +299,7 @@ class MyApp extends StatelessWidget {
                   ],
                 ),
               ),
-            );
+            ));
           },
         );
       },

@@ -43,6 +43,17 @@ class ApiCacheService extends GetxService {
     return entry.data;
   }
 
+  final revision = 0.obs;
+
+  int get entryCount => _box.length;
+  int get payloadBytes => _box.values.fold<int>(0, (sum, value) => sum + utf8.encode(value).length);
+
+  DateTime? expiry(String key) {
+    if (get(key, allowExpired: true) == null) return null;
+    final entry = _memory[key];
+    return entry == null ? null : DateTime.fromMillisecondsSinceEpoch(entry.expiresAt);
+  }
+
   Future<void> put(String key, dynamic data, Duration ttl) async {
     if (data is! Map && data is! List) {
       return;
@@ -56,16 +67,19 @@ class ApiCacheService extends GetxService {
     _memory[key] = entry;
 
     await _box.put(key, jsonEncode(entry.toJson()));
+    revision.value++;
   }
 
   Future<void> invalidate(String key) async {
     _memory.remove(key);
     await _box.delete(key);
+    revision.value++;
   }
 
   Future<void> clear() async {
     _memory.clear();
     await _box.clear();
+    revision.value++;
   }
 
   @override

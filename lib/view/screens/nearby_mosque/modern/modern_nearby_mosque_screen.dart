@@ -72,9 +72,6 @@ class _ModernNearbyMosqueScreenState extends State<ModernNearbyMosqueScreen> {
         bottom: false,
         child: Obx(() {
           // Initial GPS location loading.
-          if (controller.isLocationLoading.value) {
-            return const NearbyMosqueShimmerScreen();
-          }
 
           // Location permission denied.
           if (controller.isLocationDenied.value) {
@@ -217,7 +214,7 @@ class _ModernNearbyMosqueScreenState extends State<ModernNearbyMosqueScreen> {
         horizontal: Dimensions.PADDING_SIZE_DEFAULT,
       ),
       child: Obx(() {
-        final loading = controller.isLoading.value;
+        final loading = controller.isLocationLoading.value || controller.isLoading.value;
         final count = controller.places.length;
         final hasError = controller.errorMessage.value.isNotEmpty;
 
@@ -263,7 +260,7 @@ class _ModernNearbyMosqueScreenState extends State<ModernNearbyMosqueScreen> {
   Widget _buildResults(BuildContext context) {
     return Obx(() {
       // Radius change: only results show shimmer.
-      if (controller.isLoading.value) {
+      if (controller.isLocationLoading.value || controller.isLoading.value) {
         return const NearbyMosqueShimmerScreen();
       }
 

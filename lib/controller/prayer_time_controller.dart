@@ -352,7 +352,7 @@ class PrayerTimeController extends GetxController implements GetxService {
         query: {'date': formattedDate, 'lat': lat, 'lon': lng},
         cacheDuration: const Duration(minutes: 30),
         forceRefresh: reload,
-        offlineFallback: false,
+        offlineFallback: true,
       );
       update();
       if (response.statusCode == 200) {

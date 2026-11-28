@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../language/language_onboarding.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
@@ -77,8 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Obx(() {
       final layout = Get.find<HomeLayoutController>().currentLayout.value;
-      return LanguageOnboarding(
-        child: AnimatedSwitcher(
+      return AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
           transitionBuilder: (child, animation) => FadeTransition(
             opacity: animation,
@@ -96,7 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: layout == HomeLayoutController.classic
               ? const ClassicHomeScreen(key: ValueKey('classic'))
               : const ModernHomeScreen(key: ValueKey('modern')),
-        ),
       );
     });
   }

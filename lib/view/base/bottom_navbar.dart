@@ -17,7 +17,7 @@ import 'package:nazar_e_alam/view/screens/offline_quran/main_offline_quran_scree
 import 'package:nazar_e_alam/view/screens/quran/sura_list_wrapper.dart';
 import 'package:nazar_e_alam/view/screens/settings/settings_wrapper.dart';
 
-import 'np_internet_widgets.dart';
+import 'feature_availability.dart';
 
 class BottomNavbarScreen extends StatefulWidget {
   const BottomNavbarScreen({super.key});
@@ -43,8 +43,7 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
   }
 
   void _selectPage(int index) {
-    if (index == 3 && !internetController.hasInternet.value) {
-      showNoInternetDialog();
+    if (index == 3 && !FeatureAvailabilityController.instance.guard('nearby')) {
       return;
     }
     setState(() => _selectedPageIndex = index);
@@ -72,7 +71,10 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
             ? const SuraListWrapper(appBackButton: false)
             : const MainOfflineQuranScreen(appBackButton: false),
         const NearbyMosqueWrapper(appBackButton: false),
-        const SettingsWrapper(appBackButton: false),
+        SettingsWrapper(
+          appBackButton: true,
+          onBackPressed: () => _selectPage(0),
+        ),
       ];
 
       return Scaffold(
@@ -283,7 +285,8 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
     final active = _selectedPageIndex == index;
 
     final inactive = dark ? const Color(0xFFC9B8A6) : const Color(0xFF8A7B6D);
-    final color = active ? primary : inactive;
+    final blocked = index == 3 && !internetController.hasInternet.value;
+    final color = blocked ? Colors.grey : active ? primary : inactive;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -314,7 +317,7 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
                 curve: Curves.easeOutBack,
                 scale: active ? 1.18 : 1.0,
                 child: Opacity(
-                  opacity: tint || active ? 1 : 0.55,
+                  opacity: blocked ? 0.4 : tint || active ? 1 : 0.55,
                   child: SvgPicture.asset(
                     icon,
                     height: 24,

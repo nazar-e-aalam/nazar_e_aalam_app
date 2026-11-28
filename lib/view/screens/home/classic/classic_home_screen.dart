@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:nazar_e_alam/controller/internet_check_controller.dart';
+import 'package:nazar_e_alam/view/base/prayer_availability_panel.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 import 'package:nazar_e_alam/controller/theme_controller.dart';
 import 'package:nazar_e_alam/helper/date_converter.dart';
 import 'package:nazar_e_alam/helper/time_adjustment_helper.dart';
 import 'package:nazar_e_alam/helper/translator_helper.dart';
-import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/images.dart';
 import 'package:nazar_e_alam/util/styles.dart';
@@ -32,21 +31,17 @@ class ClassicHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasInternet = Get.find<InternetController>().hasInternet.value;
     return GetBuilder<SettingsController>(
       builder: (settingsController) {
         return GetBuilder<PrayerTimeController>(
           builder: (prayerTimeController) {
-            final isLoading = _isLoadingState(prayerTimeController);
             // final mosqueData = settingsController.mosqueSettingsApiData?.data;
 
             return Scaffold(
               appBar: _buildAppBar(context, prayerTimeController),
               body: SafeArea(
                 top: false,
-                child: (!hasInternet || isLoading)
-                    ? const DashbordShimmerScreen()
-                    : _buildBody(context, prayerTimeController),
+                child: _buildBody(context, prayerTimeController),
               ),
             );
           },
@@ -55,9 +50,6 @@ class ClassicHomeScreen extends StatelessWidget {
     );
   }
 
-  bool _isLoadingState(PrayerTimeController prayerTimeController) {
-    return prayerTimeController.isprayerTimeLoading.value;
-  }
 
   // ───────────── App bar ─────────────
 
@@ -128,9 +120,11 @@ class ClassicHomeScreen extends StatelessWidget {
         children: [
           // Breathing room under the rounded app bar.
           const SizedBox(height: 12),
-          const BannerWidget(),
-          const SizedBox(height: 8),
-          _buildPrayerTimesSection(),
+          PrayerAvailabilityPanel(child: Column(children: [
+            const BannerWidget(),
+            const SizedBox(height: 8),
+            _buildPrayerTimesSection(),
+          ])),
           const SizedBox(height: 10),
           const FeatureGrid(modern: false, bottomPadding: 24),
         ],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 ThemeData light = ThemeData(
   useMaterial3: false,
   fontFamily: 'Roboto',
+  fontFamilyFallback: const ['NotoSansGujarati', 'NotoSansDevanagari', 'NotoNaskhArabic'],
   primaryColor: AppColor.primaryColor,
   scaffoldBackgroundColor: AppColor.scaffoldBackground,
   disabledColor: AppColor.disabledColor,

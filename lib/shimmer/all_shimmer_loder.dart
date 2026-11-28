@@ -340,139 +340,21 @@ class DashbordShimmerScreen extends StatelessWidget {
 
 class NearbyMosqueShimmerScreen extends StatelessWidget {
   const NearbyMosqueShimmerScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    Widget bar(double width, double height) => Container(width: width, height: height, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)));
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade400,
-      highlightColor: Colors.grey.shade100,
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.PADDING_SIZE_SMALL,
-            vertical: Dimensions.PADDING_SIZE_SMALL,
-          ),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  height: 15,
-                  width: double.infinity,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: Dimensions.PADDING_SIZE_EXTRA_GRID_SMALL),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  height: 15,
-                  width: double.infinity,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: Dimensions.PADDING_SIZE_EXTRA_GRID_SMALL),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(height: 15, width: 200, color: Colors.white),
-              ),
-              const SizedBox(height: Dimensions.PADDING_SIZE_EXTRA_SMALL),
-              // dropdown ==>
-              Card(
-                color: Colors.transparent,
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: Dimensions.PADDING_SIZE_EXTRA_SMALL,
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 14.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 13.0),
-                              child: Container(
-                                height: 20,
-                                width: 60,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.only(right: 13.0),
-                              child: Icon(
-                                Icons.arrow_drop_down_sharp,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: Dimensions.PADDING_SIZE_EXTRA_SMALL),
-
-              // list view ===>
-              ListView.builder(
-                primary: false,
-                shrinkWrap: true,
-                itemCount: 10,
-                itemBuilder: (BuildContext context, int index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 5.0,
-                      horizontal: 4.0,
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: Colors.white, // Set the border color
-                          // Set the border width
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          4,
-                        ), // Optional: Set the border radius
-                      ),
-                      child: ListTile(
-                        // tileColor: Colors.transparent,
-                        contentPadding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: Dimensions.PADDING_SIZE_DEFAULT,
-                        ),
-                        trailing: Container(
-                          height: 35,
-                          width: 35,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-
-                        title: Container(
-                          height: 15,
-                          width: 90,
-                          color: Colors.white,
-                        ),
-                        subtitle: Row(
-                          children: [
-                            Container(
-                              height: 13,
-                              width: 190,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
+      baseColor: c.surfaceContainerHighest,
+      highlightColor: c.surfaceContainerLow,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
+        itemCount: 7,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (_, _) => Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(border: Border.all(color: Colors.white), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [bar(44, 44), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(180, 15), const SizedBox(height: 10), bar(240, 11), const SizedBox(height: 8), bar(90, 10)])), const SizedBox(width: 12), bar(32, 32)]),
         ),
       ),
     );

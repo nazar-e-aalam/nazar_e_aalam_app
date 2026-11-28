@@ -2,10 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:nazar_e_alam/controller/internet_check_controller.dart';
+import 'package:nazar_e_alam/view/base/prayer_availability_panel.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
-import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
 import 'package:nazar_e_alam/theme/modern_light_theme.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/view/base/feature_grid.dart';
@@ -24,12 +23,10 @@ class ModernHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasInternet = Get.find<InternetController>().hasInternet.value;
     return GetBuilder<SettingsController>(
       builder: (settingsController) {
         return GetBuilder<PrayerTimeController>(
           builder: (prayerTimeController) {
-            final isLoading = _isLoadingState(prayerTimeController);
             final dark = Theme.of(context).brightness == Brightness.dark;
 
             return Scaffold(
@@ -37,9 +34,7 @@ class ModernHomeScreen extends StatelessWidget {
               backgroundColor: dark
                   ? Theme.of(context).scaffoldBackgroundColor
                   : AppColorModern.scaffoldBackground,
-              body: (!hasInternet || isLoading)
-                  ? const DashbordShimmerScreen(modern: true)
-                  : _buildBody(context, prayerTimeController),
+              body: _buildBody(context, prayerTimeController),
             );
           },
         );
@@ -47,9 +42,6 @@ class ModernHomeScreen extends StatelessWidget {
     );
   }
 
-  bool _isLoadingState(PrayerTimeController prayerTimeController) {
-    return prayerTimeController.isprayerTimeLoading.value;
-  }
 
   Widget _buildBody(
     BuildContext context,
@@ -74,9 +66,9 @@ class ModernHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ModernNextPrayerCard(
+                  PrayerAvailabilityPanel(child: ModernNextPrayerCard(
                     prayerTimeController: prayerTimeController,
-                  ),
+                  )),
                   const SizedBox(height: 5),
                   const ModernQuranMilestoneCard(),
                   const SizedBox(height: 5),

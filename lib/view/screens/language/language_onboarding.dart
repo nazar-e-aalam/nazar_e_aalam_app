@@ -5,8 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../controller/localization_controller.dart';
-import '../../../controller/prayer_time_controller.dart';
-import '../../../controller/internet_check_controller.dart';
 import '../../../util/app_constants.dart';
 import '../../../util/images.dart';
 
@@ -19,7 +17,7 @@ class LanguageOnboarding extends StatefulWidget {
 
 class _LanguageOnboardingState extends State<LanguageOnboarding> {
   static const _key = 'language_onboarding_seen_v1';
-  static const delay = Duration(seconds: 10);
+  static const delay = Duration(seconds: 5);
   static bool _showing = false;
   Timer? _timer;
   Duration _elapsed = Duration.zero;
@@ -41,11 +39,9 @@ class _LanguageOnboardingState extends State<LanguageOnboarding> {
       return;
     }
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
-        ModalRoute.of(context)?.isCurrent != true ||
+        Get.key.currentState?.overlay == null ||
         Get.isDialogOpen == true ||
         Get.isBottomSheetOpen == true ||
-        Get.find<PrayerTimeController>().isprayerTimeLoading.value ||
-        !Get.find<InternetController>().hasInternet.value ||
         Get.find<LocalizationController>().allLanguages.isEmpty) {
       return;
     }
@@ -54,20 +50,28 @@ class _LanguageOnboardingState extends State<LanguageOnboarding> {
     _showing = true;
     _timer?.cancel();
     try {
+      await _prefs.setBool(_key, true);
+      if (!mounted) return;
       final selected = await showModalBottomSheet<int>(
-        context: context,
+        context: Get.key.currentState!.overlay!.context,
+        useRootNavigator: true,
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (_) => const _LanguageSheet(),
       );
-      await _prefs.setBool(_key, true);
       if (selected != null) {
         final language = AppConstants.languages[selected];
         Get.find<LocalizationController>().setLanguage(
           Locale(language.languageCode!, language.countryCode),
           selected,
         );
+      }
+    } catch (error) {
+      debugPrint('Language onboarding: $error');
+      await _prefs.remove(_key);
+      if (mounted) {
+        _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
       }
     } finally {
       _showing = false;
@@ -145,7 +149,7 @@ class _LanguageSheetState extends State<_LanguageSheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                'Choose your language',
+                'onboarding_choose_language'.tr,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -153,7 +157,7 @@ class _LanguageSheetState extends State<_LanguageSheet> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Make Nazar E Aalam feel like home.',
+                'onboarding_language_subtitle'.tr,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),
@@ -207,7 +211,7 @@ class _LanguageSheetState extends State<_LanguageSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Change anytime',
+                      'onboarding_change_anytime'.tr,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -248,11 +252,11 @@ class _LanguageSheetState extends State<_LanguageSheet> {
                   ),
                 ),
                 onPressed: () => Navigator.of(context).pop(_selected),
-                child: const Text('Continue'),
+                child: Text('onboarding_continue'.tr),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Not now'),
+                child: Text('onboarding_not_now'.tr),
               ),
             ],
           ),

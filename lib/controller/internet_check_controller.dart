@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/view/base/custom_snackbar.dart';
@@ -8,6 +9,7 @@ class InternetController extends GetxController {
 
   late final Connectivity _connectivity;
   late final Stream<List<ConnectivityResult>> _connectivityStream;
+  StreamSubscription<List<ConnectivityResult>>? _subscription;
 
   @override
   void onInit() {
@@ -19,9 +21,9 @@ class InternetController extends GetxController {
     checkConnection();
 
     // Listen for connectivity changes
-    _connectivityStream.listen((List<ConnectivityResult> results) {
+    _subscription = _connectivityStream.listen((List<ConnectivityResult> results) {
       final hasConnection =
-          results.isNotEmpty && results.first != ConnectivityResult.none;
+          results.any((result) => result != ConnectivityResult.none);
 
       if (!hasConnection) {
         hasInternet.value = false;
@@ -35,9 +37,15 @@ class InternetController extends GetxController {
     });
   }
 
+  @override
+  void onClose() {
+    _subscription?.cancel();
+    super.onClose();
+  }
+
   Future<void> checkConnection() async {
     final results = await _connectivity.checkConnectivity();
     hasInternet.value =
-        results.isNotEmpty && results.first != ConnectivityResult.none;
+        results.any((result) => result != ConnectivityResult.none);
   }
 }

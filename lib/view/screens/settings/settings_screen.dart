@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:nazar_e_alam/view/screens/settings/widgets/app_management.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
@@ -12,7 +13,13 @@ import 'package:nazar_e_alam/view/screens/settings/widgets/settings_content.dart
 
 class SettingsScreen extends StatelessWidget {
   final bool appBackButton;
-  const SettingsScreen({super.key, required this.appBackButton});
+  final VoidCallback? onBackPressed;
+
+  const SettingsScreen({
+    super.key,
+    required this.appBackButton,
+    this.onBackPressed,
+  });
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
@@ -73,17 +80,24 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         );
+    Widget management(IconData icon, String key) => ListTile(
+      leading: Icon(icon, color: t.primaryColor),
+      title: Text(key.tr), subtitle: Text('${key}_desc'.tr),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Get.to(() => AppManagementPage(module: key)),
+    );
     return Scaffold(
       appBar: CustomAppBar(
         title: 'settings'.tr,
         isBackButtonExist: appBackButton,
+        onBackPressed: onBackPressed,
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           24,
           16,
-          modern && !appBackButton ? 120 : 24,
+          modern && (!appBackButton || onBackPressed != null) ? 120 : 24,
         ),
         children: [
           heading('preferences'),
@@ -226,9 +240,23 @@ class SettingsScreen extends StatelessWidget {
               ),
             ]),
           ],
-          const SizedBox(height: 28),
-          Center(child: Text('Nazar E Aalam', style: t.textTheme.titleMedium)),
-          const SizedBox(height: 12),
+          heading('am_support_dev'),
+          group([
+            management(Icons.headset_mic_outlined, 'am_support'),
+            const Divider(height: 1),
+            management(Icons.bug_report_outlined, 'am_report'),
+            const Divider(height: 1),
+            management(Icons.code, 'am_credits'),
+          ]),
+          heading('am_management'),
+          group([
+            management(Icons.storage_outlined, 'am_storage'),
+            const Divider(height: 1),
+            management(Icons.info_outline, 'am_version_info'),
+          ]),
+          const SizedBox(height: 22),
+          const AppVersionFooter(),
+          const SizedBox(height: 6),
         ],
       ),
     );
