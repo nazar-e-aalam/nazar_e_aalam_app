@@ -1,6 +1,8 @@
+import 'data/support/support_notifications.dart';
 // ignore_for_file: deprecated_member_use
 
 import 'dart:async';
+import 'data/support/crash_reporter.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -97,6 +99,12 @@ class _BootstrapState extends State<_Bootstrap> {
 
     // 3. Dependency Injection
     await di.init(prefs);
+    await CrashReporter.init(prefs);
+    unawaited(
+      SupportNotifications.instance.init().catchError((Object e) {
+        debugPrint("Support notifications unavailable");
+      }),
+    );
 
     // 4. Internet Controller
     if (!Get.isRegistered<InternetController>()) {
@@ -280,26 +288,27 @@ class MyApp extends StatelessWidget {
 
             return LanguageOnboarding(
               child: Theme(
-              data: activeTheme,
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: const SystemUiOverlayStyle(
-                  statusBarColor: Colors.transparent,
-                  statusBarIconBrightness: Brightness.light,
-                  systemNavigationBarIconBrightness: Brightness.light,
-                ),
-                child: Overlay(
-                  initialEntries: [
-                    OverlayEntry(
-                      builder: (context) => SafeArea(
-                        top: false,
-                        bottom: !kIsWeb && Platform.isAndroid,
-                        child: child!,
+                data: activeTheme,
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    systemNavigationBarIconBrightness: Brightness.light,
+                  ),
+                  child: Overlay(
+                    initialEntries: [
+                      OverlayEntry(
+                        builder: (context) => SafeArea(
+                          top: false,
+                          bottom: !kIsWeb && Platform.isAndroid,
+                          child: child!,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ));
+            );
           },
         );
       },

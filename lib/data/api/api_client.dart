@@ -242,10 +242,14 @@ class ApiClient extends GetxService {
 
   String publicCacheKey(String uri, {Map<String, dynamic>? query}) {
     final base = Uri.parse('$appBaseUrl$uri');
-    return _cacheKey(base.replace(queryParameters: {
-      ...base.queryParameters,
-      if (query != null) ...query.map((k, v) => MapEntry(k, v.toString())),
-    }));
+    return _cacheKey(
+      base.replace(
+        queryParameters: {
+          ...base.queryParameters,
+          if (query != null) ...query.map((k, v) => MapEntry(k, v.toString())),
+        },
+      ),
+    );
   }
 
   Response _cachedResponse(dynamic data) {
@@ -340,7 +344,10 @@ class ApiClient extends GetxService {
     if (Get.isRegistered<InternetController>() &&
         !Get.find<InternetController>().hasInternet.value) {
       if (useCache) {
-        final data = _cache.get(_cacheKey(requestUri), allowExpired: offlineFallback);
+        final data = _cache.get(
+          _cacheKey(requestUri),
+          allowExpired: offlineFallback,
+        );
         if (data != null) return _cachedResponse(data);
       }
       return const Response(statusCode: 1, statusText: noInternetMessage);

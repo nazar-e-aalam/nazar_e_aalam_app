@@ -56,7 +56,9 @@ class ModernSettingsScreen extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(modern ? 24 : 8),
-        side: modern ? BorderSide(color: t.primaryColor.withValues(alpha: .12)) : BorderSide.none,
+        side: modern
+            ? BorderSide(color: t.primaryColor.withValues(alpha: .12))
+            : BorderSide.none,
       ),
       child: Column(children: children),
     );
@@ -88,11 +90,8 @@ class ModernSettingsScreen extends StatelessWidget {
             ),
           ),
         );
-    Widget management(IconData icon, String key) => tile(
-      icon,
-      key,
-      () => Get.to(() => AppManagementPage(module: key)),
-    );
+    Widget management(IconData icon, String key) =>
+        tile(icon, key, () => Get.to(() => AppManagementPage(module: key)));
     return Scaffold(
       appBar: CustomAppBar(
         title: 'settings'.tr,

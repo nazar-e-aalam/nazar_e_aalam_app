@@ -55,7 +55,10 @@ Future<Map<String, Map<String, String>>> init(
   await Get.putAsync<DeviceAuthService>(
     () => DeviceAuthService(
       baseUrl: AppConstants.API_BASE_URL,
-      debugMode: true,
+      debugMode: const bool.fromEnvironment(
+        'DEVICE_AUTH_DEBUG',
+        defaultValue: true,
+      ),
     ).init(),
     permanent: true,
   );

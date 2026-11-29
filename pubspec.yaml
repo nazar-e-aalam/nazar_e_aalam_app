@@ -63,6 +63,9 @@ dependencies:
   hive_ce: ^2.23.3
   hive_ce_flutter: ^2.5.0
   package_info_plus: ^10.2.2
+  image_picker: ^1.2.4
+  device_info_plus: ^13.3.0
+  workmanager: ^0.10.10
 
   # just_audio: ^0.9.38
   # path_provider: ^2.1.3

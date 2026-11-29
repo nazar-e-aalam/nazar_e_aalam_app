@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Skip version bump'
+        description: 'Build only; no version bump or GitHub publication'
         type: boolean
         default: false
       build_ios:
@@ -13,7 +13,7 @@ on:
         default: false
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: development-release
   cancel-in-progress: false
 
 permissions:
@@ -25,56 +25,88 @@ env:
 
 jobs:
   bump-version:
-    name: Bump Version
+    name: Resolve release source
     runs-on: ubuntu-24.04
-    if: ${{ !inputs.dry_run && github.run_attempt == 1 }}
     outputs:
-      new_version: ${{ steps.bump.outputs.new_version }}
-      version_name: ${{ steps.bump.outputs.version_name }}
-      build_number: ${{ steps.bump.outputs.build_number }}
+      new_version: ${{ steps.resolve.outputs.new_version }}
+      version_name: ${{ steps.resolve.outputs.version_name }}
+      build_number: ${{ steps.resolve.outputs.build_number }}
+      source_sha: ${{ steps.resolve.outputs.source_sha }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-          lfs: true
-
-      - name: Run version bump
-        id: bump
-        run: bash .github/scripts/bump_version.sh
+      - name: Resolve immutable release source
+        id: resolve
         env:
-          PUBSPEC_PATH: pubspec.yaml
-
-      - name: Commit and push version bump
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "pubspec.yaml"
-          if git diff --cached --quiet; then
-            echo "No version change to commit."
-            exit 0
+          set -euo pipefail
+          ref="refs/tags/dev-run-${GITHUB_RUN_ID}"
+          if [[ "$DRY_RUN" == true ]]; then
+            git checkout --detach "$GITHUB_SHA"
+          elif git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch origin "$ref"
+            git checkout --detach FETCH_HEAD
+          else
+            [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || { echo '::error::No reserved source for this rerun; dispatch a new run'; exit 1; }
+            [[ "$GITHUB_REF_TYPE" == branch ]] || { echo '::error::Release requires a branch'; exit 1; }
+            git fetch origin "$GITHUB_REF"
+            [[ "$(git rev-parse FETCH_HEAD)" == "$GITHUB_SHA" ]] || { echo '::error::Branch changed; dispatch again'; exit 1; }
+            PUBSPEC_PATH=pubspec.yaml GITHUB_OUTPUT= bash .github/scripts/bump_version.sh
+            git config user.name 'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            git add pubspec.yaml
+            git commit -m 'chore(release): bump development version [skip ci]'
+            git push --atomic origin "HEAD:$GITHUB_REF" "HEAD:$ref"
           fi
-          git commit -m "chore(release): bump version to ${{ steps.bump.outputs.new_version }} [skip ci]"
-          git push
+          full=$(awk '/^version:/{print $2; exit}' pubspec.yaml)
+          [[ "$full" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[1-9][0-9]*$ ]]
+          echo "new_version=$full" >> "$GITHUB_OUTPUT"
+          echo "version_name=${full%+*}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${full##*+}" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build-android:
     needs: bump-version
     if: ${{ always() && !cancelled() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped') }}
     uses: ./.github/workflows/build-platform.yml
     with:
+      source_sha: ${{ needs.bump-version.outputs.source_sha }}
       target: 'android'
       os: 'ubuntu-latest'
       build_cmd: |
-        flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+        set -euo pipefail
+
+        args=(
+          --release
+          --dart-define=RELEASE_CHANNEL=github
+          --dart-define=DEVICE_AUTH_DEBUG=false
+          --dart-define=CRASH_TEST_MODE=false
+          --dart-define=BUILD_COMMIT="$BUILD_SOURCE_SHA"
+        )
+
         mkdir -p "$GITHUB_WORKSPACE/apk-holder"
-        cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/apk-holder/app-release.apk"
-        flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64
-        cp build/app/outputs/flutter-apk/*.apk "$GITHUB_WORKSPACE/apk-holder/"
-        flutter build appbundle --release
-        cp build/app/outputs/bundle/release/*.aab "$GITHUB_WORKSPACE/apk-holder/"
-      artifact_path: 'build/app/outputs'
+
+        flutter build apk "${args[@]}" \
+          --target-platform android-arm,android-arm64,android-x64
+
+        cp build/app/outputs/flutter-apk/app-release.apk \
+          "$GITHUB_WORKSPACE/apk-holder/app-release.apk"
+
+        flutter build apk "${args[@]}" \
+          --split-per-abi \
+          --target-platform android-arm,android-arm64,android-x64
+
+        cp build/app/outputs/flutter-apk/*-release.apk \
+          "$GITHUB_WORKSPACE/apk-holder/"
+
+        flutter build appbundle "${args[@]}"
+
+        cp build/app/outputs/bundle/release/*.aab \
+          "$GITHUB_WORKSPACE/apk-holder/"
+      artifact_path: 'apk-holder'
     secrets: inherit
 
   build-ios:
@@ -82,9 +114,16 @@ jobs:
     if: ${{ inputs.build_ios && always() && !cancelled() && (needs.bump-version.result == 'success' || needs.bump-version.result == 'skipped') }}
     uses: ./.github/workflows/build-platform.yml
     with:
+      source_sha: ${{ needs.bump-version.outputs.source_sha }}
       target: 'ios'
       os: 'macos-15'
-      build_cmd: 'flutter build ipa --release --export-method app-store'
+      build_cmd: |
+        flutter build ipa --release \
+          --export-method app-store \
+          --dart-define=RELEASE_CHANNEL=github \
+          --dart-define=DEVICE_AUTH_DEBUG=false \
+          --dart-define=CRASH_TEST_MODE=false \
+          --dart-define=BUILD_COMMIT="$BUILD_SOURCE_SHA"
       artifact_path: 'build/ios/ipa'
     secrets: inherit
 
@@ -101,6 +140,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           path: artifacts
+          pattern: "*-assets"
           merge-multiple: true
 
       - name: Generate checksums.txt
@@ -128,44 +168,20 @@ jobs:
       ${{ always() && !cancelled()
           && needs.build-android.result == 'success'
           && (needs.build-ios.result == 'success' || needs.build-ios.result == 'skipped')
-          && needs.generate-checksums.result == 'success' }}
+          && needs.generate-checksums.result == 'success'
+          && !inputs.dry_run }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout (for version fallback)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.ref_name }}
-          lfs: false
-          fetch-depth: 1
-
-      - name: Determine version
-        id: ver
+      - name: Verify release tag target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ needs.bump-version.outputs.source_sha }}
+          TAG: v${{ needs.bump-version.outputs.version_name }}-b${{ needs.bump-version.outputs.build_number }}
         run: |
-          VERSION_NAME="${{ needs.bump-version.outputs.version_name }}"
-          BUILD_NUMBER="${{ needs.bump-version.outputs.build_number }}"
-          NEW_VERSION="${{ needs.bump-version.outputs.new_version }}"
-
-          if [ -z "$VERSION_NAME" ] || [ -z "$BUILD_NUMBER" ]; then
-            PUBSPEC="pubspec.yaml"
-            if [ ! -f "$PUBSPEC" ]; then
-              echo "::error::pubspec.yaml not found at $PUBSPEC"
-              exit 1
-            fi
-            FULL_VERSION=$(grep '^version:' "$PUBSPEC" | awk '{print $2}')
-            VERSION_NAME="${FULL_VERSION%%+*}"
-            BUILD_NUMBER="${FULL_VERSION##*+}"
-            NEW_VERSION="$FULL_VERSION"
+          set -euo pipefail
+          if existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha' 2>/dev/null); then
+            [[ "$existing" == "$SOURCE_SHA" ]] || { echo '::error::Existing tag points to another commit'; exit 1; }
           fi
-
-          if [ -z "$VERSION_NAME" ] || [ -z "$BUILD_NUMBER" ]; then
-            echo "::error::Could not determine version - refusing to create v-b tag"
-            exit 1
-          fi
-
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Tag: v${VERSION_NAME}-b${BUILD_NUMBER}"
 
       - name: Download all artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -173,8 +189,8 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Inventory
-        run: find release-assets -type f -exec ls -lh {} \;
+      - name: Verify checksums
+        run: cd release-assets && sha256sum -c checksums.txt
 
       - name: Collect release files
         id: files
@@ -189,10 +205,12 @@ jobs:
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
         with:
-          tag_name: v${{ steps.ver.outputs.version_name }}-b${{ steps.ver.outputs.build_number }}
-          name: Release ${{ steps.ver.outputs.new_version }}
+          tag_name: v${{ needs.bump-version.outputs.version_name }}-b${{ needs.bump-version.outputs.build_number }}
+          name: Release ${{ needs.bump-version.outputs.new_version }}
+          target_commitish: ${{ needs.bump-version.outputs.source_sha }}
           generate_release_notes: true
           make_latest: true
+          fail_on_unmatched_files: true
           files: ${{ steps.files.outputs.list }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

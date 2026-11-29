@@ -9,12 +9,17 @@ import 'package:nazar_e_alam/util/styles.dart';
 void showCustomSnackBar(
   String message, {
   bool isError = false,
+  bool isLoading = false,
   Function()? onTap,
 }) {
   if (Get.isSnackbarOpen) Get.closeCurrentSnackbar();
 
   final dark = Get.isDarkMode;
-  final accent = isError ? const Color(0xFFE8202A) : const Color(0xFF00A650);
+  final accent = isLoading
+      ? const Color(0xFFE87530)
+      : isError
+      ? const Color(0xFFE8202A)
+      : const Color(0xFF00A650);
   final fill = dark
       ? const Color(0xFF221A14).withValues(alpha: 0.88)
       : Colors.white.withValues(alpha: 0.90);
@@ -61,13 +66,21 @@ void showCustomSnackBar(
                   shape: BoxShape.circle,
                   color: accent.withValues(alpha: 0.15),
                 ),
-                child: Icon(
-                  isError
-                      ? CupertinoIcons.exclamationmark_triangle_fill
-                      : CupertinoIcons.checkmark_alt_circle_fill,
-                  color: accent,
-                  size: 20,
-                ),
+                child: isLoading
+                    ? Padding(
+                        padding: const EdgeInsets.all(9),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: accent,
+                        ),
+                      )
+                    : Icon(
+                        isError
+                            ? CupertinoIcons.exclamationmark_triangle_fill
+                            : CupertinoIcons.checkmark_alt_circle_fill,
+                        color: accent,
+                        size: 20,
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(

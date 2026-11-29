@@ -68,26 +68,93 @@ class FeatureCard extends StatelessWidget {
       return Semantics(
         button: true,
         hint: availability.label(state),
-        child: Stack(fit: StackFit.expand, children: [
-          Positioned.fill(child: Opacity(opacity: blocked ? 0.58 : 1,
-            child: ColorFiltered(colorFilter: ColorFilter.matrix(blocked
-              ? const <double>[.2126,.7152,.0722,0,0,.2126,.7152,.0722,0,0,.2126,.7152,.0722,0,0,0,0,0,1,0]
-              : const <double>[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0]),
-              child: _card(context, availability))),),
-          if (state != FeatureAvailability.available)
-            PositionedDirectional(top: 5, end: 5, child: IgnorePointer(child: Tooltip(
-              message: availability.label(state), child: Icon(
-                blocked ? Icons.cloud_off_outlined : state == FeatureAvailability.cached
-                  ? Icons.offline_pin_outlined : Icons.schedule,
-                size: 15, color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: blocked ? 0.58 : 1,
+                child: ColorFiltered(
+                  colorFilter: ColorFilter.matrix(
+                    blocked
+                        ? const <double>[
+                            .2126,
+                            .7152,
+                            .0722,
+                            0,
+                            0,
+                            .2126,
+                            .7152,
+                            .0722,
+                            0,
+                            0,
+                            .2126,
+                            .7152,
+                            .0722,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ]
+                        : const <double>[
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
+                          ],
+                  ),
+                  child: _card(context, availability),
+                ),
               ),
-            ))),
-        ]),
+            ),
+            if (state != FeatureAvailability.available)
+              PositionedDirectional(
+                top: 5,
+                end: 5,
+                child: IgnorePointer(
+                  child: Tooltip(
+                    message: availability.label(state),
+                    child: Icon(
+                      blocked
+                          ? Icons.cloud_off_outlined
+                          : state == FeatureAvailability.cached
+                          ? Icons.offline_pin_outlined
+                          : Icons.schedule,
+                      size: 15,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       );
     });
   }
 
-  Widget _card(BuildContext context, FeatureAvailabilityController availability) {
+  Widget _card(
+    BuildContext context,
+    FeatureAvailabilityController availability,
+  ) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final primary = theme.primaryColor;
@@ -123,7 +190,9 @@ class FeatureCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: radius,
-          onTap: () { if (availability.guard(item.titleKey)) Get.toNamed(item.route); },
+          onTap: () {
+            if (availability.guard(item.titleKey)) Get.toNamed(item.route);
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             child: Column(

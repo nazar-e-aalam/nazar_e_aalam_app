@@ -343,7 +343,14 @@ class NearbyMosqueShimmerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    Widget bar(double width, double height) => Container(width: width, height: height, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)));
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ),
+    );
     return Shimmer.fromColors(
       baseColor: c.surfaceContainerHighest,
       highlightColor: c.surfaceContainerLow,
@@ -353,8 +360,30 @@ class NearbyMosqueShimmerScreen extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (_, _) => Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(border: Border.all(color: Colors.white), borderRadius: BorderRadius.circular(16)),
-          child: Row(children: [bar(44, 44), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(180, 15), const SizedBox(height: 10), bar(240, 11), const SizedBox(height: 8), bar(90, 10)])), const SizedBox(width: 12), bar(32, 32)]),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.white),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              bar(44, 44),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    bar(180, 15),
+                    const SizedBox(height: 10),
+                    bar(240, 11),
+                    const SizedBox(height: 8),
+                    bar(90, 10),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              bar(32, 32),
+            ],
+          ),
         ),
       ),
     );

@@ -30,7 +30,8 @@ class _FatehaScreenState extends State<FatehaScreen> {
   double _scale = 1, _progress = 0;
   final _prefs = Get.find<SharedPreferences>();
   late String _script;
-  String get recitationLanguage => const ['gu', 'hi', 'ur'].contains(language) ? language : 'ar';
+  String get recitationLanguage =>
+      const ['gu', 'hi', 'ur'].contains(language) ? language : 'ar';
   String get appLanguage => switch (Get.locale?.languageCode) {
     'guj' => 'gu',
     'hin' => 'hi',
@@ -53,7 +54,8 @@ class _FatehaScreenState extends State<FatehaScreen> {
   void initState() {
     super.initState();
     _script = _prefs.getString('fateha.recitation_script') ?? 'auto';
-    if (!const ['auto', 'ar', 'gu', 'hi', 'en', 'ur', 'sw'].contains(_script)) _script = 'auto';
+    if (!const ['auto', 'ar', 'gu', 'hi', 'en', 'ur', 'sw'].contains(_script)){
+      _script = 'auto';}
     _future = FatehaRepository().load();
     _scroll.addListener(_updateProgress);
   }
@@ -115,32 +117,70 @@ class _FatehaScreenState extends State<FatehaScreen> {
   Future<void> _chooseLanguage() async {
     String draft = _script;
     final selected = await showModalBottomSheet<String>(
-      context: context, showDragHandle: true, isScrollControlled: true,
-      builder: (ctx) => SafeArea(child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: StatefulBuilder(builder: (context, update) => Column(
-          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('fateha_reading_language'.tr, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text('fateha_reading_language_hint'.tr),
-            const SizedBox(height: 20),
-            DropdownButtonFormField<String>(
-              value: draft, isExpanded: true,
-              decoration: const InputDecoration(border: OutlineInputBorder()),
-              items: [
-                DropdownMenuItem(value: 'auto', child: Text('same_as_app_language'.tr)),
-                for (final lang in AppConstants.languages)
-                  DropdownMenuItem(value: lang.languageCode == 'guj' ? 'gu' : lang.languageCode == 'hin' ? 'hi' : lang.languageCode,
-                    child: Row(children: [Image.asset(lang.imageUrl!, width: 26), const SizedBox(width: 12), Expanded(child: Text(lang.languageName!, overflow: TextOverflow.ellipsis))])),
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: StatefulBuilder(
+            builder: (context, update) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'fateha_reading_language'.tr,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text('fateha_reading_language_hint'.tr),
+                const SizedBox(height: 20),
+                DropdownButtonFormField<String>(
+                  value: draft,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'auto',
+                      child: Text('same_as_app_language'.tr),
+                    ),
+                    for (final lang in AppConstants.languages)
+                      DropdownMenuItem(
+                        value: lang.languageCode == 'guj'
+                            ? 'gu'
+                            : lang.languageCode == 'hin'
+                            ? 'hi'
+                            : lang.languageCode,
+                        child: Row(
+                          children: [
+                            Image.asset(lang.imageUrl!, width: 26),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                lang.languageName!,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) update(() => draft = value);
+                  },
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, draft),
+                  child: Text('onboarding_continue'.tr),
+                ),
               ],
-              onChanged: (value) { if (value != null) update(() => draft = value); },
             ),
-            const SizedBox(height: 20),
-            FilledButton(onPressed: () => Navigator.pop(ctx, draft), child: Text('onboarding_continue'.tr)),
-          ],
-        )),
-      )),
+          ),
+        ),
+      ),
     );
     if (!mounted || selected == null) return;
     setState(() => _script = selected);
@@ -154,7 +194,13 @@ class _FatehaScreenState extends State<FatehaScreen> {
     return Scaffold(
       appBar: CustomAppBar(
         isBackButtonExist: widget.appBackButton,
-        actions: [IconButton(tooltip: 'fateha_reading_language'.tr, icon: const Icon(Icons.translate_rounded, color: Colors.white), onPressed: _chooseLanguage)],
+        actions: [
+          IconButton(
+            tooltip: 'fateha_reading_language'.tr,
+            icon: const Icon(Icons.translate_rounded, color: Colors.white),
+            onPressed: _chooseLanguage,
+          ),
+        ],
         title: tr([
           'Fateha Ka Tarika',
           'फ़ातिहा का तरीक़ा',
@@ -295,81 +341,91 @@ class _FatehaScreenState extends State<FatehaScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 16),
                                   child: CustomPaint(
-                                    foregroundPainter: _FatehaFrame(c.primary.withValues(alpha: .35), modern),
+                                    foregroundPainter: _FatehaFrame(
+                                      c.primary.withValues(alpha: .35),
+                                      modern,
+                                    ),
                                     child: Container(
-                                  key: _anchors.putIfAbsent(
-                                    i,
-                                    () => GlobalKey(),
-                                  ),
-                                  
-                                  padding: EdgeInsets.all(modern ? 22 : 16),
-                                  decoration: BoxDecoration(
-                                          color: c.surface,
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: c.outlineVariant,
-                                          ),
+                                      key: _anchors.putIfAbsent(
+                                        i,
+                                        () => GlobalKey(),
+                                      ),
+
+                                      padding: EdgeInsets.all(modern ? 22 : 16),
+                                      decoration: BoxDecoration(
+                                        color: c.surface,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: c.outlineVariant,
                                         ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Row(
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
                                         children: [
-                                          Expanded(
-                                            child: Divider(
-                                              color: c.outlineVariant,
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                            ),
-                                            child: Text(
-                                              '${i + 1}',
-                                              style: TextStyle(
-                                                color: c.primary,
-                                                fontWeight: FontWeight.bold,
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Divider(
+                                                  color: c.outlineVariant,
+                                                ),
                                               ),
-                                            ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                    ),
+                                                child: Text(
+                                                  '${i + 1}',
+                                                  style: TextStyle(
+                                                    color: c.primary,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: Divider(
+                                                  color: c.outlineVariant,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          Expanded(
-                                            child: Divider(
-                                              color: c.outlineVariant,
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            doc.sections[i].localizedTitle(
+                                              language,
+                                              doc.defaultLanguage,
                                             ),
+                                            textAlign: TextAlign.center,
+                                            textDirection:
+                                                language == 'ar' ||
+                                                    language == 'ur'
+                                                ? TextDirection.rtl
+                                                : TextDirection.ltr,
+                                            style: theme.textTheme.titleLarge
+                                                ?.copyWith(
+                                                  color: c.primary,
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 21 * _scale,
+                                                ),
                                           ),
+                                          const SizedBox(height: 18),
+                                          for (final item
+                                              in doc.sections[i].items)
+                                            _FatehaItemView(
+                                              item: item,
+                                              language: language,
+                                              recitationLanguage:
+                                                  recitationLanguage,
+                                              fallback: doc.defaultLanguage,
+                                              scale: _scale,
+                                              modern: modern,
+                                            ),
                                         ],
                                       ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        doc.sections[i].localizedTitle(
-                                          language,
-                                          doc.defaultLanguage,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                        textDirection: language == 'ar' || language == 'ur' ? TextDirection.rtl : TextDirection.ltr,
-                                        style: theme.textTheme.titleLarge
-                                            ?.copyWith(
-                                              color: c.primary,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 21 * _scale,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 18),
-                                      for (final item in doc.sections[i].items)
-                                        _FatehaItemView(
-                                          item: item,
-                                          language: language,
-                                          recitationLanguage: recitationLanguage,
-                                          fallback: doc.defaultLanguage,
-                                          scale: _scale,
-                                          modern: modern,
-                                        ),
-                                    ],
+                                    ),
                                   ),
-                                ))),
+                                ),
                             ],
                           ),
                         ),
@@ -427,7 +483,20 @@ class _FatehaItemView extends StatelessWidget {
         : rtl
         ? 25.0
         : 19.0;
-    if (separator) return Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(children: [Expanded(child: Divider(color: c.outlineVariant)), Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.auto_awesome, size: 14, color: c.primary)), Expanded(child: Divider(color: c.outlineVariant))]));
+    if (separator){
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(child: Divider(color: c.outlineVariant)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Icon(Icons.auto_awesome, size: 14, color: c.primary),
+            ),
+            Expanded(child: Divider(color: c.outlineVariant)),
+          ],
+        ),
+      );}
     final text = Text(
       value,
       textAlign: instruction || reference ? TextAlign.start : TextAlign.center,
@@ -442,10 +511,18 @@ class _FatehaItemView extends StatelessWidget {
             ? c.onSurfaceVariant
             : c.onSurface,
         fontStyle: reference ? FontStyle.italic : FontStyle.normal,
-        fontFamily: switch (selected) { 'ar' => recitation ? 'AmiriQuran' : 'NotoNaskhArabic', 'gu' => 'NotoSansGujarati', 'hi' => 'NotoSansDevanagari', 'ur' => 'NotoNastaliqUrdu', _ => 'Roboto' },
+        fontFamily: switch (selected) {
+          'ar' => recitation ? 'AmiriQuran' : 'NotoNaskhArabic',
+          'gu' => 'NotoSansGujarati',
+          'hi' => 'NotoSansDevanagari',
+          'ur' => 'NotoNastaliqUrdu',
+          _ => 'Roboto',
+        },
         fontFamilyFallback: const [
-          'NotoNaskhArabic', 'NotoSansArabic',
-          'NotoSansGujarati', 'NotoSansDevanagari',
+          'NotoNaskhArabic',
+          'NotoSansArabic',
+          'NotoSansGujarati',
+          'NotoSansDevanagari',
         ],
       ),
     );
@@ -471,22 +548,41 @@ class _FatehaFrame extends CustomPainter {
   _FatehaFrame(this.color, this.modern);
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = .8;
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8;
     final rect = Offset.zero & size;
-    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(15)), p);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(5), const Radius.circular(15)),
+      p,
+    );
     if (!modern) return;
-    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(9), const Radius.circular(12)), p);
-    for (final center in [const Offset(15,15), Offset(size.width-15,15), Offset(15,size.height-15), Offset(size.width-15,size.height-15)]) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect.deflate(9), const Radius.circular(12)),
+      p,
+    );
+    for (final center in [
+      const Offset(15, 15),
+      Offset(size.width - 15, 15),
+      Offset(15, size.height - 15),
+      Offset(size.width - 15, size.height - 15),
+    ]) {
       canvas.save();
       canvas.translate(center.dx, center.dy);
-      for (var i=0; i<8; i++) {
-        canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 5, height: 19), p);
-        canvas.rotate(math.pi/4);
+      for (var i = 0; i < 8; i++) {
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: 5, height: 19),
+          p,
+        );
+        canvas.rotate(math.pi / 4);
       }
       canvas.drawCircle(Offset.zero, 3, p);
       canvas.restore();
     }
   }
+
   @override
-  bool shouldRepaint(covariant _FatehaFrame oldDelegate) => oldDelegate.color != color || oldDelegate.modern != modern;
+  bool shouldRepaint(covariant _FatehaFrame oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.modern != modern;
 }

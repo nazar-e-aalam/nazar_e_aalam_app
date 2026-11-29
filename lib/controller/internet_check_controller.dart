@@ -21,9 +21,12 @@ class InternetController extends GetxController {
     checkConnection();
 
     // Listen for connectivity changes
-    _subscription = _connectivityStream.listen((List<ConnectivityResult> results) {
-      final hasConnection =
-          results.any((result) => result != ConnectivityResult.none);
+    _subscription = _connectivityStream.listen((
+      List<ConnectivityResult> results,
+    ) {
+      final hasConnection = results.any(
+        (result) => result != ConnectivityResult.none,
+      );
 
       if (!hasConnection) {
         hasInternet.value = false;
@@ -45,7 +48,8 @@ class InternetController extends GetxController {
 
   Future<void> checkConnection() async {
     final results = await _connectivity.checkConnectivity();
-    hasInternet.value =
-        results.any((result) => result != ConnectivityResult.none);
+    hasInternet.value = results.any(
+      (result) => result != ConnectivityResult.none,
+    );
   }
 }

@@ -77,23 +77,23 @@ class _HomeScreenState extends State<HomeScreen> {
     return Obx(() {
       final layout = Get.find<HomeLayoutController>().currentLayout.value;
       return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 400),
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position:
-                  Tween<Offset>(
-                    begin: const Offset(0, 0.03),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                  ),
-              child: child,
-            ),
+        duration: const Duration(milliseconds: 400),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position:
+                Tween<Offset>(
+                  begin: const Offset(0, 0.03),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: animation, curve: Curves.easeOut),
+                ),
+            child: child,
           ),
-          child: layout == HomeLayoutController.classic
-              ? const ClassicHomeScreen(key: ValueKey('classic'))
-              : const ModernHomeScreen(key: ValueKey('modern')),
+        ),
+        child: layout == HomeLayoutController.classic
+            ? const ClassicHomeScreen(key: ValueKey('classic'))
+            : const ModernHomeScreen(key: ValueKey('modern')),
       );
     });
   }

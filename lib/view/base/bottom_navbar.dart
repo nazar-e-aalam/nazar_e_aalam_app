@@ -286,7 +286,11 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
 
     final inactive = dark ? const Color(0xFFC9B8A6) : const Color(0xFF8A7B6D);
     final blocked = index == 3 && !internetController.hasInternet.value;
-    final color = blocked ? Colors.grey : active ? primary : inactive;
+    final color = blocked
+        ? Colors.grey
+        : active
+        ? primary
+        : inactive;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -317,7 +321,11 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
                 curve: Curves.easeOutBack,
                 scale: active ? 1.18 : 1.0,
                 child: Opacity(
-                  opacity: blocked ? 0.4 : tint || active ? 1 : 0.55,
+                  opacity: blocked
+                      ? 0.4
+                      : tint || active
+                      ? 1
+                      : 0.55,
                   child: SvgPicture.asset(
                     icon,
                     height: 24,

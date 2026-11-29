@@ -42,7 +42,6 @@ class ModernHomeScreen extends StatelessWidget {
     );
   }
 
-
   Widget _buildBody(
     BuildContext context,
     // dynamic mosqueData,
@@ -66,9 +65,11 @@ class ModernHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PrayerAvailabilityPanel(child: ModernNextPrayerCard(
-                    prayerTimeController: prayerTimeController,
-                  )),
+                  PrayerAvailabilityPanel(
+                    child: ModernNextPrayerCard(
+                      prayerTimeController: prayerTimeController,
+                    ),
+                  ),
                   const SizedBox(height: 5),
                   const ModernQuranMilestoneCard(),
                   const SizedBox(height: 5),

@@ -214,7 +214,8 @@ class _ModernNearbyMosqueScreenState extends State<ModernNearbyMosqueScreen> {
         horizontal: Dimensions.PADDING_SIZE_DEFAULT,
       ),
       child: Obx(() {
-        final loading = controller.isLocationLoading.value || controller.isLoading.value;
+        final loading =
+            controller.isLocationLoading.value || controller.isLoading.value;
         final count = controller.places.length;
         final hasError = controller.errorMessage.value.isNotEmpty;
 

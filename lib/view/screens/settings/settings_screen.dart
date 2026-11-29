@@ -82,7 +82,8 @@ class SettingsScreen extends StatelessWidget {
         );
     Widget management(IconData icon, String key) => ListTile(
       leading: Icon(icon, color: t.primaryColor),
-      title: Text(key.tr), subtitle: Text('${key}_desc'.tr),
+      title: Text(key.tr),
+      subtitle: Text('${key}_desc'.tr),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => Get.to(() => AppManagementPage(module: key)),
     );

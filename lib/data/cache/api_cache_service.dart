@@ -46,12 +46,15 @@ class ApiCacheService extends GetxService {
   final revision = 0.obs;
 
   int get entryCount => _box.length;
-  int get payloadBytes => _box.values.fold<int>(0, (sum, value) => sum + utf8.encode(value).length);
+  int get payloadBytes =>
+      _box.values.fold<int>(0, (sum, value) => sum + utf8.encode(value).length);
 
   DateTime? expiry(String key) {
     if (get(key, allowExpired: true) == null) return null;
     final entry = _memory[key];
-    return entry == null ? null : DateTime.fromMillisecondsSinceEpoch(entry.expiresAt);
+    return entry == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(entry.expiresAt);
   }
 
   Future<void> put(String key, dynamic data, Duration ttl) async {

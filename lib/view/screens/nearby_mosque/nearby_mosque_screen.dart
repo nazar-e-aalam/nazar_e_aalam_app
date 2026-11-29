@@ -57,7 +57,6 @@ class _NearbyMosqueState extends State<NearbyMosque> {
         isBackButtonExist: widget.appBackButton,
       ),
       body: Obx(() {
-
         if (controller.isLocationServiceDisabled.value) {
           return _buildStatus(
             icon: Icons.location_off_outlined,
@@ -95,7 +94,8 @@ class _NearbyMosqueState extends State<NearbyMosque> {
 
             Expanded(
               child: Obx(() {
-                if (controller.isLocationLoading.value || controller.isLoading.value) {
+                if (controller.isLocationLoading.value ||
+                    controller.isLoading.value) {
                   return const NearbyMosqueShimmerScreen();
                 }
 
@@ -206,7 +206,8 @@ class _NearbyMosqueState extends State<NearbyMosque> {
 
                 Expanded(
                   child: Text(
-                    (controller.isLocationLoading.value || controller.isLoading.value)
+                    (controller.isLocationLoading.value ||
+                            controller.isLoading.value)
                         ? 'searching_nearby_mosques'.tr
                         : '${translateText('${controller.places.length}')} ${'mosques_found'.tr}',
                     style: robotoMedium.copyWith(

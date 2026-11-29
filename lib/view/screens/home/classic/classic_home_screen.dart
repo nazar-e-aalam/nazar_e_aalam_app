@@ -50,7 +50,6 @@ class ClassicHomeScreen extends StatelessWidget {
     );
   }
 
-
   // ───────────── App bar ─────────────
 
   PreferredSizeWidget _buildAppBar(
@@ -120,11 +119,15 @@ class ClassicHomeScreen extends StatelessWidget {
         children: [
           // Breathing room under the rounded app bar.
           const SizedBox(height: 12),
-          PrayerAvailabilityPanel(child: Column(children: [
-            const BannerWidget(),
-            const SizedBox(height: 8),
-            _buildPrayerTimesSection(),
-          ])),
+          PrayerAvailabilityPanel(
+            child: Column(
+              children: [
+                const BannerWidget(),
+                const SizedBox(height: 8),
+                _buildPrayerTimesSection(),
+              ],
+            ),
+          ),
           const SizedBox(height: 10),
           const FeatureGrid(modern: false, bottomPadding: 24),
         ],

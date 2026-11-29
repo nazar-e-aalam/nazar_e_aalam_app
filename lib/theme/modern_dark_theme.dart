@@ -5,7 +5,11 @@ import 'package:flutter/material.dart';
 ThemeData modernDark = ThemeData(
   useMaterial3: false,
   fontFamily: 'Roboto',
-  fontFamilyFallback: const ['NotoSansGujarati', 'NotoSansDevanagari', 'NotoNaskhArabic'],
+  fontFamilyFallback: const [
+    'NotoSansGujarati',
+    'NotoSansDevanagari',
+    'NotoNaskhArabic',
+  ],
   primaryColor: AppColorModernDark.primaryColor,
   scaffoldBackgroundColor: AppColorModernDark.scaffoldBackground,
   disabledColor: AppColorModernDark.disabledColor,
