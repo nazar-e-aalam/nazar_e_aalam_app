@@ -355,10 +355,11 @@ class _AppManagementPageState extends State<AppManagementPage> {
                       future: _package,
                       builder: (context, s) {
                         if (s.hasError) return Text('am_failed'.tr);
-                        if (!s.hasData){
+                        if (!s.hasData) {
                           return const Center(
                             child: CircularProgressIndicator(),
-                          );}
+                          );
+                        }
                         final p = s.data!;
                         final channel = _channel == 'unknown'
                             ? 'am_unknown'.tr

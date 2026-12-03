@@ -1,6 +1,9 @@
 
 plugins {
     id "com.android.application"
+    // START: FlutterFire Configuration
+    id 'com.google.gms.google-services'
+    // END: FlutterFire Configuration
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -27,7 +30,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.nazar_e_aalam"
+    namespace = "com.fazilshah.nazareaalam"
 
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -43,7 +46,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.nazar_e_aalam"
+        applicationId = "com.fazilshah.nazareaalam"
 
         minSdk = flutter.minSdkVersion
         targetSdk = 34

@@ -1,4 +1,4 @@
-package com.example.nazar_e_aalam
+package com.fazilshah.nazareaalam
 
 import com.ryanheise.audioservice.AudioServiceFragmentActivity
 

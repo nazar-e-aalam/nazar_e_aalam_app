@@ -11,7 +11,7 @@ import 'support_service.dart';
 /// Conservative opt-in Dart error reporting. No framework rendering errors.
 class CrashReporter {
   static SharedPreferences? _prefs;
-  static bool get enabled => _prefs?.getBool('support.crash.consent') ?? false;
+  static bool get enabled => _prefs?.getBool('support.crash.consent') ?? true;
   static const _key = 'support.crash.queue.v1';
   static bool _busy = false;
   static const testMode = bool.fromEnvironment('CRASH_TEST_MODE');

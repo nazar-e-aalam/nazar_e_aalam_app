@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
 import 'package:nazar_e_alam/view/base/prayer_availability_panel.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
@@ -36,18 +37,24 @@ class ClassicHomeScreen extends StatelessWidget {
         return GetBuilder<PrayerTimeController>(
           builder: (prayerTimeController) {
             // final mosqueData = settingsController.mosqueSettingsApiData?.data;
-
+            final isLoading = _isLoadingState(prayerTimeController);
             return Scaffold(
               appBar: _buildAppBar(context, prayerTimeController),
               body: SafeArea(
                 top: false,
-                child: _buildBody(context, prayerTimeController),
+                child: isLoading
+                    ? const DashbordShimmerScreen(modern: false)
+                    : _buildBody(context, prayerTimeController),
               ),
             );
           },
         );
       },
     );
+  }
+
+  bool _isLoadingState(PrayerTimeController prayerTimeController) {
+    return prayerTimeController.isprayerTimeLoading.value;
   }
 
   // ───────────── App bar ─────────────

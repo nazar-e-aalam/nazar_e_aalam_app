@@ -1,0 +1,22 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "nazar-e-aalam-testing-61e32",
+          "appId": "1:225635478463:android:e11d574feb07fa93398f0a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "nazar-e-aalam-testing-61e32",
+          "configurations": {
+            "android": "1:225635478463:android:e11d574feb07fa93398f0a",
+            "ios": "1:225635478463:ios:640a7d0b1bdf5a65398f0a"
+          }
+        }
+      }
+    }
+  }
+}

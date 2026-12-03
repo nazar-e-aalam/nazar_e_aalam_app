@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "225635478463",
+    "project_id": "nazar-e-aalam-testing-61e32",
+    "storage_bucket": "nazar-e-aalam-testing-61e32.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:225635478463:android:b13547f4c86ba753398f0a",
+        "android_client_info": {
+          "package_name": "com.example.nazar_e_aalam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBPjoCBHeXzyjAvSTVnpOYXmI--ty_eJg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:225635478463:android:e11d574feb07fa93398f0a",
+        "android_client_info": {
+          "package_name": "com.fazilshah.nazareaalam"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBPjoCBHeXzyjAvSTVnpOYXmI--ty_eJg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
