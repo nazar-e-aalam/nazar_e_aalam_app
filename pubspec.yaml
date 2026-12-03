@@ -1,7 +1,7 @@
 name: nazar_e_alam
 description: A new Flutter project.
 publish_to: "none"
-version: 2.7.0+18
+version: 2.8.0+19
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
