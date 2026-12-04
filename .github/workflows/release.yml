@@ -168,8 +168,7 @@ jobs:
       ${{ always() && !cancelled()
           && needs.build-android.result == 'success'
           && (needs.build-ios.result == 'success' || needs.build-ios.result == 'skipped')
-          && needs.generate-checksums.result == 'success'
-          && !inputs.dry_run }}
+          && needs.generate-checksums.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Verify release tag target
