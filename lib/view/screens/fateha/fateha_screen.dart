@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 import 'package:nazar_e_alam/util/app_constants.dart';
+import 'package:nazar_e_alam/util/app_fonts.dart';
 import '../../../data/model/fateha_model.dart';
 import '../../../data/repository/fateha_repository.dart';
 import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
@@ -54,8 +55,9 @@ class _FatehaScreenState extends State<FatehaScreen> {
   void initState() {
     super.initState();
     _script = _prefs.getString('fateha.recitation_script') ?? 'auto';
-    if (!const ['auto', 'ar', 'gu', 'hi', 'en', 'ur', 'sw'].contains(_script)){
-      _script = 'auto';}
+    if (!const ['auto', 'ar', 'gu', 'hi', 'en', 'ur', 'sw'].contains(_script)) {
+      _script = 'auto';
+    }
     _future = FatehaRepository().load();
     _scroll.addListener(_updateProgress);
   }
@@ -483,7 +485,7 @@ class _FatehaItemView extends StatelessWidget {
         : rtl
         ? 25.0
         : 19.0;
-    if (separator){
+    if (separator) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
@@ -496,7 +498,8 @@ class _FatehaItemView extends StatelessWidget {
             Expanded(child: Divider(color: c.outlineVariant)),
           ],
         ),
-      );}
+      );
+    }
     final text = Text(
       value,
       textAlign: instruction || reference ? TextAlign.start : TextAlign.center,
@@ -511,18 +514,12 @@ class _FatehaItemView extends StatelessWidget {
             ? c.onSurfaceVariant
             : c.onSurface,
         fontStyle: reference ? FontStyle.italic : FontStyle.normal,
-        fontFamily: switch (selected) {
-          'ar' => recitation ? 'AmiriQuran' : 'NotoNaskhArabic',
-          'gu' => 'NotoSansGujarati',
-          'hi' => 'NotoSansDevanagari',
-          'ur' => 'NotoNastaliqUrdu',
-          _ => 'Roboto',
-        },
+        fontFamily: selected == 'ar'
+            ? (recitation ? AppFonts.quran : AppFonts.traditionalArabic)
+            : AppFonts.forLanguage(selected),
         fontFamilyFallback: const [
-          'NotoNaskhArabic',
-          'NotoSansArabic',
-          'NotoSansGujarati',
-          'NotoSansDevanagari',
+          AppFonts.traditionalArabic,
+          ...AppFonts.fallback,
         ],
       ),
     );

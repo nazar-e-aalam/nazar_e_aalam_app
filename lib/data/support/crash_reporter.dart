@@ -88,7 +88,8 @@ class CrashReporter {
         error is! TypeError &&
         error is! RangeError &&
         error is! AssertionError) {
-      return;}
+      return;
+    }
     _busy = true;
     try {
       final frames = <Map<String, dynamic>>[];
@@ -150,7 +151,8 @@ class CrashReporter {
               (f) => f['file'] == frame['file'] && f['line'] == frame['line'],
             );
       })) {
-        return;}
+        return;
+      }
       queue.add(
         jsonEncode({
           'event_id': const Uuid().v4(),
@@ -173,8 +175,10 @@ class CrashReporter {
       for (final key in _prefs!.getKeys().where(
         (k) => k.startsWith('support.crash.seen.'),
       )) {
-        if (now.millisecondsSinceEpoch - (_prefs!.getInt(key) ?? 0) >= 86400000) {
-          await _prefs!.remove(key);}
+        if (now.millisecondsSinceEpoch - (_prefs!.getInt(key) ?? 0) >=
+            86400000) {
+          await _prefs!.remove(key);
+        }
       }
       if (testing) notice("Test crash queued");
     } catch (_) {

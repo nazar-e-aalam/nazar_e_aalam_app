@@ -82,12 +82,12 @@ class FeatureItems {
     //     icon: Images.Icon_Haram,
     //     route: RouteHelper.haramIngredientsFood),
     FeatureItem(
-      titleKey: 'Namaz',
+      titleKey: 'namaz',
       icon: Images.Icon_Namaz,
       route: RouteHelper.namaz,
     ),
     FeatureItem(
-      titleKey: 'Dua Book',
+      titleKey: 'dua_book',
       icon: Images.Icon_DuaBook,
       route: RouteHelper.duaBook,
     ),

@@ -433,5 +433,8 @@
   "am_unknown": "Unknown",
   "am_package": "Package ID",
   "am_report_later": "Issue reporting is coming soon. For now, contact support.",
-  "am_support_note": "Need help with the app? Contact our support team."
+  "am_support_note": "Need help with the app? Contact our support team.",
+  "dua_book": "Dua Book",
+  "wazaif": "Wazaif",
+  "namaz": "Namaz"
 }

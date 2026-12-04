@@ -36,10 +36,14 @@ class HomeLayoutDWWidget extends StatelessWidget {
                 color: Theme.of(context).primaryColor,
               ),
               const SizedBox(width: Dimensions.PADDING_SIZE_DEFAULT),
-              Text(
-                "home_screen_layout_settings".tr,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.FONT_SIZE_LARGE,
+              Expanded(
+                child: Text(
+                  "home_screen_layout_settings".tr,
+                  style: robotoMedium.copyWith(
+                    fontSize: Dimensions.FONT_SIZE_LARGE,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  softWrap: true,
                 ),
               ),
             ],

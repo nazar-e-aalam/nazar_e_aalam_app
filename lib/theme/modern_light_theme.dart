@@ -1,16 +1,13 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import '../util/app_fonts.dart';
 
 // NOTE: variable name assumed to be `modernLight`. Rename if yours differs.
 ThemeData modernLight = ThemeData(
   useMaterial3: false,
-  fontFamily: 'Roboto',
-  fontFamilyFallback: const [
-    'NotoSansGujarati',
-    'NotoSansDevanagari',
-    'NotoNaskhArabic',
-  ],
+  fontFamily: AppFonts.english,
+  fontFamilyFallback: AppFonts.fallback,
   primaryColor: AppColorModern.primaryColor,
   scaffoldBackgroundColor: AppColorModern.scaffoldBackground,
   disabledColor: AppColorModern.disabledColor,

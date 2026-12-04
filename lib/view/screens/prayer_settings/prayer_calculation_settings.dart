@@ -59,8 +59,8 @@ class PrayerTimeCalculationSettings extends StatelessWidget {
                       const SizedBox(width: Dimensions.PADDING_SIZE_DEFAULT),
                       Text(
                         "prayer_time_settings".tr,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_LARGE,
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.FONT_SIZE_DEFAULT,
                         ),
                       ),
                     ],
@@ -77,61 +77,61 @@ class PrayerTimeCalculationSettings extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
-                      Text(
-                        'set_prayer_time_format'.tr,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT,
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
-                      Container(
-                        padding: const EdgeInsets.only(
-                          left: Dimensions.PADDING_SIZE_GRID_SMALL,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(
-                            Dimensions.RADIUS_DEFAULT,
-                          ),
-                          border: Border.all(
-                            color: Theme.of(
-                              context,
-                            ).primaryColor.withOpacity(0.5),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  'show_prayer_time_formation_as_a_24_hr_clock'
-                                      .tr,
-                                  style: robotoMedium.copyWith(
-                                    fontSize: Dimensions.FONT_SIZE_DEFAULT,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Switch(
-                              activeColor: Theme.of(context).primaryColor,
-                              activeTrackColor: Theme.of(context).primaryColor,
-                              inactiveThumbColor: Theme.of(
-                                context,
-                              ).colorScheme.error,
-                              inactiveTrackColor: Theme.of(
-                                context,
-                              ).colorScheme.error,
-                              value: prayerTimeController.is24HourFormat.value,
-                              onChanged: (value) async {
-                                prayerTimeController.updateSwitchValue(value);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
+                      // Text(
+                      //   'set_prayer_time_format'.tr,
+                      //   style: robotoMedium.copyWith(
+                      //     fontSize: Dimensions.FONT_SIZE_DEFAULT,
+                      //   ),
+                      // ),
+                      // const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
+                      // Container(
+                      //   padding: const EdgeInsets.only(
+                      //     left: Dimensions.PADDING_SIZE_GRID_SMALL,
+                      //   ),
+                      //   decoration: BoxDecoration(
+                      //     color: Theme.of(context).cardColor,
+                      //     borderRadius: BorderRadius.circular(
+                      //       Dimensions.RADIUS_DEFAULT,
+                      //     ),
+                      //     border: Border.all(
+                      //       color: Theme.of(
+                      //         context,
+                      //       ).primaryColor.withOpacity(0.5),
+                      //       width: 1,
+                      //     ),
+                      //   ),
+                      //   child: Row(
+                      //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //     children: [
+                      //       Row(
+                      //         children: [
+                      //           Text(
+                      //             'show_prayer_time_formation_as_a_24_hr_clock'
+                      //                 .tr,
+                      //             style: robotoMedium.copyWith(
+                      //               fontSize: Dimensions.FONT_SIZE_DEFAULT,
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //       Switch(
+                      //         activeColor: Theme.of(context).primaryColor,
+                      //         activeTrackColor: Theme.of(context).primaryColor,
+                      //         inactiveThumbColor: Theme.of(
+                      //           context,
+                      //         ).colorScheme.error,
+                      //         inactiveTrackColor: Theme.of(
+                      //           context,
+                      //         ).colorScheme.error,
+                      //         value: prayerTimeController.is24HourFormat.value,
+                      //         onChanged: (value) async {
+                      //           prayerTimeController.updateSwitchValue(value);
+                      //         },
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ),
+                      // const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
                       Text(
                         'city_settings'.tr,
                         style: robotoMedium.copyWith(

@@ -1,16 +1,11 @@
-# Nazar E Aalam
+# Flutter migration — attestation-free device API
 
-A new Flutter project.
+Copy the five files under lib/ and pubspec.yaml into the project root (four Dart files plus pubspec). Preserve local changes if any. Native directories were not included in the supplied archive, so native changes are manual.
 
-## Getting Started
+1. Copy native/CertificateChannel.kt next to MainActivity.kt; adjust its package declaration to match MainActivity. In existing configureFlutterEngine, after super, call `CertificateChannel.install(applicationContext, flutterEngine.dartExecutor.binaryMessenger)`. Preserve other channels and the existing activity superclass. Remove the old nazar/device_integrity channel and Play Integrity-specific Gradle dependency/imports. Certificate metadata is optional; without the new channel registration still works.
+2. Remove iOS App Attest entitlement only if exclusively used by removed App Check. Preserve APNs capabilities, GoogleService-Info.plist, google-services.json, and Firebase Auth/Messaging setup. Disable Firebase App Check enforcement for Authentication if previously enabled. Enable anonymous sign-in. Register debug and release fingerprints in Firebase as applicable.
+3. `flutter pub get`; `dart format lib/main.dart lib/data/auth lib/data/api/api_client.dart`; `flutter analyze`; `flutter run`. Debug/profile report dev automatically; release Android defaults to github_apk, override with `--dart-define=RELEASE_CHANNEL=play_store`. Existing API URL and Firebase project are unchanged.
+4. Test release with `flutter run --release --dart-define=RELEASE_CHANNEL=github_apk`. Do not clear data to migrate. Existing secure-storage keys are retained. Existing sessions may refresh without immediately reporting new certificate metadata; metadata is sent on next registration.
+5. Check backend device list, session refresh, FCM token status, support notifications foreground/background/terminated, offline launch, revoke/restore, and no duplicate devices. Foreground support pushes trigger existing local notification polling; background notification payload display is handled by OS subject to permission/configuration. Existing support polling is retained. Push tap triggers polling, not guaranteed direct ticket navigation. Existing legacy FCM token APIs intentionally retained for compatibility.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+No Flutter SDK or native project available in this environment; no analyzer/build/live delivery tests performed. Backend archive unchanged. Existing public/protected API classifications unchanged. SHA is advisory only. Firebase authentication remains required for protected operations. A confirmed revocation/identity conflict displays restriction; ordinary network failures retry in background. Do not treat this as a proof of tamper resistance.

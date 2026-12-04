@@ -1,14 +1,11 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../util/app_fonts.dart';
 
 ThemeData dark = ThemeData(
   useMaterial3: false,
-  fontFamily: 'Roboto',
-  fontFamilyFallback: const [
-    'NotoSansGujarati',
-    'NotoSansDevanagari',
-    'NotoNaskhArabic',
-  ],
+  fontFamily: AppFonts.english,
+  fontFamilyFallback: AppFonts.fallback,
   primaryColor: AppColor.primaryColor,
   scaffoldBackgroundColor: AppColor.scaffoldBackground,
   disabledColor: const Color(0xFF7A6F65),

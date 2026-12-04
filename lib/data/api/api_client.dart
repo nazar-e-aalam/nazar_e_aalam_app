@@ -70,6 +70,12 @@ class ApiClient extends GetxService {
     String? token;
 
     if (requiresAuth) {
+      final trusted = Uri.parse(appBaseUrl);
+      if (uri.scheme != 'https' ||
+          uri.origin != trusted.origin ||
+          uri.userInfo.isNotEmpty) {
+        throw const DeviceFailure('insecure_endpoint');
+      }
       token = await _auth.getAccessToken();
 
       if (token == null) {
@@ -83,37 +89,23 @@ class ApiClient extends GetxService {
         accessToken: accessToken,
       );
 
-      switch (method) {
-        case 'GET':
-          return _httpClient.get(uri, headers: requestHeaders);
-
-        case 'POST':
-          return _httpClient.post(
-            uri,
-            headers: requestHeaders,
-            body: jsonEncode(body),
-          );
-
-        case 'PUT':
-          return _httpClient.put(
-            uri,
-            headers: requestHeaders,
-            body: jsonEncode(body),
-          );
-
-        case 'DELETE':
-          return _httpClient.delete(uri, headers: requestHeaders);
-
-        default:
-          throw ArgumentError('Unsupported HTTP method: $method');
-      }
+      final request = Http.Request(method, uri)..followRedirects = false;
+      request.headers.addAll(requestHeaders);
+      if (body != null && method != 'GET') request.body = jsonEncode(body);
+      return _httpClient.send(request).then(Http.Response.fromStream);
     }
 
     var response = await send(
       token,
     ).timeout(requestTimeout ?? Duration(seconds: timeoutInSeconds));
-    if (requiresAuth && response.statusCode == 401) {
-      final refreshedToken = await _auth.refreshAccessToken();
+    if (requiresAuth) _auth.observeResponse(response);
+    final code = _auth.responseCode(response);
+    if (requiresAuth &&
+        _auth.failure.value?.security != true &&
+        (response.statusCode == 401 || code == 'device_not_found')) {
+      final refreshedToken = await _auth.refreshAccessToken(
+        rejectedToken: token,
+      );
 
       if (refreshedToken != null) {
         response = await send(
@@ -122,6 +114,7 @@ class ApiClient extends GetxService {
       }
     }
 
+    if (requiresAuth) _auth.observeResponse(response);
     return response;
   }
 

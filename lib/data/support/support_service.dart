@@ -19,8 +19,9 @@ class SupportService {
     File? file,
     void Function(double)? onProgress,
   }) async {
-    if (!available){
-      throw StateError('Support requires production device authentication.');}
+    if (!available) {
+      throw StateError('Support requires production device authentication.');
+    }
     final uri = Uri.parse(
       '${auth.baseUrl.replaceFirst(RegExp(r'/+$'), '')}/support/$path',
     );
@@ -49,10 +50,12 @@ class SupportService {
     if (token == null) throw StateError('Authentication unavailable.');
     var r = await send(token).timeout(const Duration(seconds: 40));
     if (r.statusCode == 401) {
-      final fresh = await auth.refreshAccessToken();
-      if (fresh != null){
-        r = await send(fresh).timeout(const Duration(seconds: 40));}
+      final fresh = await auth.refreshAccessToken(rejectedToken: token);
+      if (fresh != null) {
+        r = await send(fresh).timeout(const Duration(seconds: 40));
+      }
     }
+    auth.observeResponse(r);
     return r;
   }
 
@@ -68,8 +71,9 @@ class SupportService {
       file: file,
       onProgress: onProgress,
     );
-    if (r.statusCode < 200 || r.statusCode >= 300){
-      throw SupportFailure(r.statusCode);}
+    if (r.statusCode < 200 || r.statusCode >= 300) {
+      throw SupportFailure(r.statusCode);
+    }
     return jsonDecode(utf8.decode(r.bodyBytes));
   }
 
@@ -152,8 +156,9 @@ class _ProgressRequest extends http.MultipartRequest {
     return http.ByteStream(
       super.finalize().map((chunk) {
         sent += chunk.length;
-        if (total > 0){
-          progress?.call((sent / total).clamp(0.0, 1.0).toDouble());}
+        if (total > 0) {
+          progress?.call((sent / total).clamp(0.0, 1.0).toDouble());
+        }
         return chunk;
       }),
     );

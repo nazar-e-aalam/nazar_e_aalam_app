@@ -21,7 +21,7 @@ class ModernNextPrayerCard extends StatefulWidget {
 }
 
 class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
-  static const double _chipHeight = 108;
+  static const double _minChipHeight = 108;
 
   Timer? _ticker;
   Duration _remaining = Duration.zero;
@@ -135,17 +135,17 @@ class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: 92,
-            height: _chipHeight,
+            width: 104,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 15),
                 Text(
                   'next_prayer'.tr,
+                  textAlign: TextAlign.center,
                   style: robotoRegular.copyWith(
                     color: Colors.white.withOpacity(0.85),
                     fontSize: 12,
@@ -154,8 +154,7 @@ class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
                 const SizedBox(height: 4),
                 Text(
                   controller.currentWaqtName.value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: robotoBold.copyWith(color: Colors.white, fontSize: 24),
                 ),
                 const SizedBox(height: 8),
@@ -170,55 +169,29 @@ class _ModernNextPrayerCardState extends State<ModernNextPrayerCard> {
                   ),
                   child: Text(
                     translateText(_countdownText),
+                    textAlign: TextAlign.center,
                     style: robotoBold.copyWith(
                       color: Colors.white,
                       fontSize: 14,
-                      letterSpacing: 1,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
-                const Spacer(),
-                // Row(
-                //   children: [
-                //     Flexible(
-                //       child: Text(
-                //         translateText(
-                //           DateConverter.formatPrayerTime(
-                //             controller.currentWaktTime.value,
-                //             is24HourFormat,
-                //           ),
-                //         ),
-                //         maxLines: 1,
-                //         overflow: TextOverflow.ellipsis,
-                //         style: robotoMedium.copyWith(
-                //           color: Colors.white70,
-                //           fontSize: 10,
-                //         ),
-                //       ),
-                //     ),
-                //     const SizedBox(width: 4),
-                //     const Icon(
-                //       Icons.volume_up_rounded,
-                //       size: 12,
-                //       color: Colors.white70,
-                //     ),
-                //   ],
-                // ),
               ],
             ),
           ),
           Container(
             width: 0.5,
-            height: _chipHeight,
+            height: _minChipHeight,
             color: Colors.white.withOpacity(0.3),
             margin: const EdgeInsets.symmetric(horizontal: 10),
           ),
           Expanded(
-            child: SizedBox(
-              height: _chipHeight,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   _PrayerChip(
                     icon: Images.ModernPrayer_FajrSunrise,
@@ -299,36 +272,40 @@ class _PrayerChip extends StatelessWidget {
     final isActive = status == _ChipStatus.active;
     final onActive = Color.lerp(accent, Colors.black, 0.35)!;
     return Container(
-      width: 64,
-      height: _ModernNextPrayerCardState._chipHeight,
-      margin: EdgeInsets.only(right: isLast ? 0 : 8),
+      constraints: const BoxConstraints(
+        minWidth: 76,
+        minHeight: _ModernNextPrayerCardState._minChipHeight,
+      ),
+      margin: EdgeInsetsDirectional.only(end: isLast ? 0 : 8),
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       decoration: BoxDecoration(
         color: isActive ? Colors.white : Colors.white.withOpacity(0.08),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           SvgPicture.asset(icon, height: 28),
+          const SizedBox(height: 6),
           Text(
             name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: robotoMedium.copyWith(
               fontSize: 12,
               color: isActive ? onActive : Colors.white,
             ),
           ),
+          const SizedBox(height: 4),
           Text(
             translateText(DateConverter.formatPrayerTime(time, is24HourFormat)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: robotoRegular.copyWith(
               fontSize: 11,
               color: isActive ? onActive.withOpacity(0.85) : Colors.white70,
             ),
           ),
+          const SizedBox(height: 6),
           _StatusGlyph(
             status: status,
             color: isActive ? accent : Colors.white70,

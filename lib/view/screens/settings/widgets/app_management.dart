@@ -400,8 +400,8 @@ class _AppManagementPageState extends State<AppManagementPage> {
                       const SizedBox(height: 8),
                       Text('am_care'.tr, textAlign: TextAlign.center),
                     ]),
-                    contact('Ayaz momin', 'mominayaz39@gmail.com'),
-                    contact('Momin Naiem', '0xvd12@gmail.com'),
+                    contact('Ayaz momin', 'ayaz.momin@macnet.co.in'),
+                    contact('Momin Naiem', 'naiem.momin@macnet.co.in'),
                   ] else if (widget.module == 'am_report') ...[
                     panel([
                       emblem(Icons.bug_report_outlined),

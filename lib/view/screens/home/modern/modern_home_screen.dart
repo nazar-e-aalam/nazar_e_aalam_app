@@ -36,9 +36,9 @@ class ModernHomeScreen extends StatelessWidget {
               backgroundColor: dark
                   ? Theme.of(context).scaffoldBackgroundColor
                   : AppColorModern.scaffoldBackground,
-              body: isLoading ?
-              const DashbordShimmerScreen(modern: true) :
-              _buildBody(context, prayerTimeController),
+              body: isLoading
+                  ? const DashbordShimmerScreen(modern: true)
+                  : _buildBody(context, prayerTimeController),
             );
           },
         );

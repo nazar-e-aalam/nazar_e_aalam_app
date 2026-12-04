@@ -2,6 +2,7 @@
 // ignore_for_file: strict_top_level_inference
 
 import 'package:flutter/material.dart';
+import '../util/app_fonts.dart';
 import 'package:nazar_e_alam/data/model/response/haram_food_list_model.dart';
 // import 'package:nazar_e_alam/data/model/response/mosque_settings_model.dart';
 import 'package:nazar_e_alam/data/model/response/translator_model.dart';
@@ -214,24 +215,17 @@ class SettingsController extends GetxController implements GetxService {
 
   // Reactive state variables
   RxBool isSelectedFontLoading = false.obs;
-  RxString selectedFont = 'Scheherazade New'.obs;
+  RxString selectedFont = AppFonts.quran.obs;
 
   // All available fonts in one place
-  final List<String> availableFonts = const [
-    "Scheherazade New",
-    'Amiri',
-    'AmiriQuran',
-    'Lateef',
-    'NotoKufiArabic',
-    'NotoNaskhArabic',
-    'NotoNastaliqUrdu',
-    'NotoSansArabic',
-    'ReadexPro',
-  ];
+  final List<String> availableFonts = AppFonts.quranChoices;
 
   // Computed getter: reactive TextStyle for Arabic text
-  TextStyle get selectedArabicFont =>
-      TextStyle(fontFamily: selectedFont.value, fontWeight: FontWeight.w500);
+  TextStyle get selectedArabicFont => TextStyle(
+    fontFamily: selectedFont.value,
+    fontFamilyFallback: const [AppFonts.traditionalArabic],
+    fontWeight: FontWeight.w400,
+  );
 
   // -----------------------------
   // FONT MANAGEMENT METHODS
@@ -268,8 +262,10 @@ class SettingsController extends GetxController implements GetxService {
   Future<void> loadArabicFontPreference() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     final font = prefs.getString(selectedFontKey);
-    if (font != null && availableFonts.contains(font)) {
-      selectedFont.value = font;
+    if (isClosed) return;
+    selectedFont.value = AppFonts.normalizeQuranFont(font);
+    if (font != null && font != selectedFont.value) {
+      await prefs.setString(selectedFontKey, selectedFont.value);
     }
   }
 

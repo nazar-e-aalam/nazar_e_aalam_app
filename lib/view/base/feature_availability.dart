@@ -56,8 +56,9 @@ class FeatureAvailabilityController extends GetxController {
       }
       final remaining = expiry.difference(DateTime.now());
       if (remaining <= Duration.zero) return FeatureAvailability.stale;
-      if (remaining <= const Duration(minutes: 10)){
-        return FeatureAvailability.expiring;}
+      if (remaining <= const Duration(minutes: 10)) {
+        return FeatureAvailability.expiring;
+      }
       return FeatureAvailability.cached;
     }
 

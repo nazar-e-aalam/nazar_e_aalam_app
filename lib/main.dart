@@ -1,5 +1,8 @@
+import 'data/auth/device_gate.dart';
 import 'data/support/support_notifications.dart';
 // ignore_for_file: deprecated_member_use
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 import 'dart:async';
 import 'data/support/crash_reporter.dart';
@@ -24,6 +27,7 @@ import 'helper/audio_service_helper.dart';
 import 'helper/get_di.dart' as di;
 import 'helper/route_helper.dart';
 import 'util/messages.dart';
+import 'util/app_fonts.dart';
 import 'view/screens/language/language_onboarding.dart';
 
 void main() {
@@ -87,6 +91,12 @@ class _BootstrapState extends State<_Bootstrap> {
   Future<_BootConfig> _boot() async {
     final stopwatch = Stopwatch()..start();
 
+    // 0. Firebase Core
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    debugPrint('Firebase initialization completed');
     // 1. Audio Service (Background)
     unawaited(
       AudioServiceHelper.init().catchError((Object e, StackTrace st) {
@@ -271,6 +281,8 @@ class MyApp extends StatelessWidget {
               ? ThemeMode.dark
               : ThemeMode.light, // ignore: argument_type_not_assignable
           locale: loc.locale,
+          theme: AppFonts.localize(lightTheme, loc.locale.languageCode),
+          darkTheme: AppFonts.localize(darkTheme, loc.locale.languageCode),
           initialRoute: RouteHelper.bottomNavbar,
           getPages: RouteHelper.routes,
           defaultTransition: Transition.topLevel,
@@ -286,25 +298,27 @@ class MyApp extends StatelessWidget {
                 ? getAppTheme(layout, true)
                 : getAppTheme(layout, false);
 
-            return LanguageOnboarding(
-              child: Theme(
-                data: activeTheme,
-                child: AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: const SystemUiOverlayStyle(
-                    statusBarColor: Colors.transparent,
-                    statusBarIconBrightness: Brightness.light,
-                    systemNavigationBarIconBrightness: Brightness.light,
-                  ),
-                  child: Overlay(
-                    initialEntries: [
-                      OverlayEntry(
-                        builder: (context) => SafeArea(
-                          top: false,
-                          bottom: !kIsWeb && Platform.isAndroid,
-                          child: child!,
+            return DeviceGate(
+              child: LanguageOnboarding(
+                child: Theme(
+                  data: AppFonts.localize(activeTheme, loc.locale.languageCode),
+                  child: AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: const SystemUiOverlayStyle(
+                      statusBarColor: Colors.transparent,
+                      statusBarIconBrightness: Brightness.light,
+                      systemNavigationBarIconBrightness: Brightness.light,
+                    ),
+                    child: Overlay(
+                      initialEntries: [
+                        OverlayEntry(
+                          builder: (context) => SafeArea(
+                            top: false,
+                            bottom: !kIsWeb && Platform.isAndroid,
+                            child: child!,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

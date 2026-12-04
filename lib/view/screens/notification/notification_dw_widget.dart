@@ -87,8 +87,8 @@ class _NofificationDWWidgetState extends State<NofificationDWWidget> {
                       const SizedBox(width: Dimensions.PADDING_SIZE_DEFAULT),
                       Text(
                         "notification_settings".tr,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_LARGE,
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.FONT_SIZE_DEFAULT,
                         ),
                       ),
                     ],

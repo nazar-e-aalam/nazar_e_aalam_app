@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:get/get.dart';
 import '../../view/screens/support/support_screen.dart';
@@ -37,6 +38,50 @@ class SupportNotifications with WidgetsBindingObserver {
       (_) => unawaited(poll()),
     );
     unawaited(poll());
+  }
+
+  Future<void> showRemoteNotification(RemoteMessage message) async {
+    try {
+      if (!_ready) await init();
+
+      final notification = message.notification;
+
+      final title = notification?.title ?? message.data['title'];
+
+      final body = notification?.body ?? message.data['body'];
+
+      if (title == null && body == null) return;
+
+      await _plugin.show(
+        id:
+            (message.messageId ??
+                    DateTime.now().microsecondsSinceEpoch.toString())
+                .hashCode &
+            0x7fffffff,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'general_updates',
+            'General notifications',
+            channelDescription: 'Application updates and announcements',
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: true,
+            enableVibration: true,
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+      );
+
+      debugPrint('FCM foreground notification displayed');
+    } catch (e) {
+      debugPrint('FCM notification display failed: ${e.runtimeType}');
+    }
   }
 
   @override
