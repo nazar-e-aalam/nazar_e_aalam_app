@@ -202,7 +202,7 @@ jobs:
           find release-assets -type f \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name 'checksums.txt' \) -print
 
       - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5
         with:
           tag_name: v${{ needs.bump-version.outputs.version_name }}-b${{ needs.bump-version.outputs.build_number }}
           name: Release ${{ needs.bump-version.outputs.new_version }}
