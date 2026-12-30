@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../controller/localization_controller.dart';
 import '../../../util/app_constants.dart';
 import '../../../util/images.dart';
@@ -95,7 +97,36 @@ class _LanguageSheet extends StatefulWidget {
 }
 
 class _LanguageSheetState extends State<_LanguageSheet> {
-  late int _selected = Get.find<LocalizationController>().selectedIndex;
+  static const _autoSeconds = 10;
+
+  /// Gujarati unless the reader picks another language.
+  late int _selected = AppConstants.languages
+      .indexWhere((l) => l.languageCode == 'guj')
+      .clamp(0, AppConstants.languages.length - 1);
+  int _left = _autoSeconds;
+  Timer? _countdown;
+
+  @override
+  void initState() {
+    super.initState();
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // Never close something that was opened on top of this sheet.
+      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (_left > 1) {
+        setState(() => _left--);
+        return;
+      }
+      timer.cancel();
+      Navigator.of(context).pop(_selected);
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdown?.cancel();
+    super.dispose();
+  }
+
   static const _native = {
     'en': 'English',
     'hi': 'हिन्दी',
@@ -162,43 +193,29 @@ class _LanguageSheetState extends State<_LanguageSheet> {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 24),
-              DropdownButtonFormField<int>(
-                value: _selected,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: 'App language',
-                  filled: true,
-                  fillColor: theme.cardColor,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                items: List.generate(
-                  languages.length,
-                  (i) => DropdownMenuItem(
-                    value: i,
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          languages[i].imageUrl!,
-                          width: 30,
-                          height: 24,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            '${_native[languages[i].languageCode] ?? languages[i].languageName} · ${languages[i].languageName}',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+              // Chips rather than a dropdown, so the automatic continue never
+              // closes a menu instead of this sheet.
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < languages.length; i++)
+                    ChoiceChip(
+                      avatar: Image.asset(languages[i].imageUrl!),
+                      showCheckmark: false,
+                      label: Text(
+                        _native[languages[i].languageCode] ??
+                            languages[i].languageName!,
+                      ),
+                      selected: _selected == i,
+                      selectedColor: accent.withOpacity(.2),
+                      onSelected: (_) => setState(() {
+                        _selected = i;
+                        _left = _autoSeconds;
+                      }),
                     ),
-                  ),
-                ),
-                onChanged: (v) {
-                  if (v != null) setState(() => _selected = v);
-                },
+                ],
               ),
               const SizedBox(height: 20),
               Container(
@@ -252,7 +269,7 @@ class _LanguageSheetState extends State<_LanguageSheet> {
                   ),
                 ),
                 onPressed: () => Navigator.of(context).pop(_selected),
-                child: Text('onboarding_continue'.tr),
+                child: Text('${'onboarding_continue'.tr} ($_left)'),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),

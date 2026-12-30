@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:nazar_e_alam/helper/translator_helper.dart';
 import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 /// One prayer tile for the classic home grid. Must stay a direct child of a
 /// Row (it returns an Expanded). Constructor is unchanged.
@@ -36,22 +38,14 @@ class TodaysprayerWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final primary = theme.primaryColor;
-    final border = dark ? const Color(0xFF3A2E24) : const Color(0xFFF0E4D3);
-
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(dark ? 0.35 : 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          borderRadius: ModernStyle.borderRadius,
+          border: Border.all(color: AppPalette.of(context).line),
+          boxShadow: ModernStyle.shadow(dark),
         ),
         child: Row(
           children: [

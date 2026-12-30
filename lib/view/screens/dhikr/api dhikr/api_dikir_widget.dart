@@ -30,7 +30,6 @@ class ApiDikirWidget extends StatelessWidget {
             : SingleChildScrollView(
                 child: Column(
                   children: [
-                    // default dikir show ==>
                     ListView.builder(
                       primary: false,
                       shrinkWrap: true,

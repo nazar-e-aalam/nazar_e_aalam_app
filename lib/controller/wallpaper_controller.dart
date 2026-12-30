@@ -2,14 +2,12 @@
 // ignore_for_file: library_private_types_in_public_api, strict_top_level_inference
 
 import 'dart:io';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:wallpaper_setter/wallpaper_setter.dart';
 import 'package:nazar_e_alam/data/model/response/wallpaper_model.dart';
 
 import '../data/repository/wallpaper_repo.dart';
@@ -165,7 +163,7 @@ class WallPaperController extends GetxController implements GetxService {
       if (response.statusCode == 200) {
         // Get temporary directory
         final tempDir = await getTemporaryDirectory();
-        final fileName = imageUrl.split('/').last;
+        final fileName = Uri.parse(imageUrl).pathSegments.last;
         final filePath = '${tempDir.path}/$fileName';
 
         // Save the file
@@ -184,22 +182,5 @@ class WallPaperController extends GetxController implements GetxService {
     } catch (e) {
       debugPrint('Error sharing file: $e');
     }
-  }
-
-  final GlobalKey previewContainer = GlobalKey();
-
-  Future<void> handleUseAs(context) async {
-    // Show loading dialog
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
-    );
-
-    // Call wallpaper plugin
-    await WallpaperPlugin.useAsImageFromRepaintBoundary(previewContainer);
-
-    // Hide loading dialog
-    Navigator.of(context, rootNavigator: true).pop();
   }
 }

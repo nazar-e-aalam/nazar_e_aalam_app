@@ -8,11 +8,9 @@ import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/audio_player_controller.dart';
 import 'package:nazar_e_alam/helper/audio_service_helper.dart';
 import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
-import 'package:nazar_e_alam/theme/modern_light_theme.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/images.dart';
 import 'package:nazar_e_alam/util/styles.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
 import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'package:nazar_e_alam/view/screens/audio/audio_player_sheet.dart';
 import 'package:nazar_e_alam/data/model/response/reciter_surahs_model.dart';
@@ -97,36 +95,19 @@ class _ModernAudioListScreenState extends State<ModernAudioListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-
     final reciter = _controller.reciterSurahsApiData?.reciter;
 
-    return Scaffold(
-      backgroundColor: dark
-          ? Theme.of(context).scaffoldBackgroundColor
-          : AppColorModern.scaffoldBackground,
-      appBar: CustomAppBar(
-        title:
-            selectedSurah?.arabicName ?? reciter?.name ?? 'audio_list_key'.tr,
-        isBackButtonExist: widget.appBackButton ?? false,
-      ),
-      body: SafeArea(
-        child: Obx(() {
-          if (_controller.isAudioLoading.value || _controller.isLoading.value) {
-            return const Center(child: DhuaShimmer());
-          }
-
-          if (_controller.reciterSurahsApiData == null) {
-            return _buildEmptyState();
-          }
-
-          if (selectedSurah != null) {
-            return _buildAyahView(dark);
-          }
-
-          return _buildSurahView(dark);
-        }),
-      ),
+    return ModernScaffold(
+      title: selectedSurah?.arabicName ?? reciter?.name ?? 'audio_list_key'.tr,
+      back: widget.appBackButton ?? false,
+      body: Obx(() {
+        if (_controller.isAudioLoading.value || _controller.isLoading.value) {
+          return const Center(child: DhuaShimmer());
+        }
+        if (_controller.reciterSurahsApiData == null) return _buildEmptyState();
+        if (selectedSurah != null) return _buildAyahView();
+        return _buildSurahView();
+      }),
     );
   }
 
@@ -134,30 +115,28 @@ class _ModernAudioListScreenState extends State<ModernAudioListScreen> {
   // SURAHS
   // --------------------------------------------------
 
-  Widget _buildSurahView(bool dark) {
+  Widget _buildSurahView() {
     final surahs = _controller.reciterSurahsApiData?.surahs ?? [];
 
     if (surahs.isEmpty) {
       return _buildEmptyState();
     }
 
-    return ModernGlassPanel(
-      color: dark ? const Color(0x0AFFFFFF) : AppColorModern.glassFill,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
+    return Builder(
+      builder: (context) => ModernAnimatedList(
+        padding: ModernStyle.page(context),
         itemCount: surahs.length,
         itemBuilder: (context, index) {
           final surah = surahs[index];
 
           return ModernListItem(
+ framed: false,
             key: ValueKey('surah_${surah.number}'),
             index: surah.number ?? index + 1,
             title: surah.arabicName ?? 'Surah ${index + 1}',
             subtitle:
                 '${surah.versesCount ?? 0} Ayahs • ${surah.revelationPlace ?? ''}',
-            accentColor: Theme.of(context).primaryColor,
-            isFirst: index == 0,
-            isLast: index == surahs.length - 1,
+            margin: const EdgeInsets.only(bottom: 10),
             onTap: () => _selectSurah(surah),
           );
         },
@@ -169,7 +148,7 @@ class _ModernAudioListScreenState extends State<ModernAudioListScreen> {
   // AYAH LIST
   // --------------------------------------------------
 
-  Widget _buildAyahView(bool dark) {
+  Widget _buildAyahView() {
     return Column(
       children: [
         Padding(
@@ -187,17 +166,11 @@ class _ModernAudioListScreenState extends State<ModernAudioListScreen> {
           ),
         ),
         Expanded(
-          child: ModernGlassPanel(
-            color: dark ? const Color(0x0AFFFFFF) : AppColorModern.glassFill,
-            child: ListView.builder(
-              padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
-              itemCount: _controller.audioList.length,
-              itemBuilder: (context, index) {
-                final mediaItem = _controller.audioList[index];
-
-                return _buildAyahItem(mediaItem, index);
-              },
-            ),
+          child: ListView.builder(
+            padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
+            itemCount: _controller.audioList.length,
+            itemBuilder: (context, index) =>
+                _buildAyahItem(_controller.audioList[index], index),
           ),
         ),
         _buildBottomPlayerSection(),
@@ -207,13 +180,12 @@ class _ModernAudioListScreenState extends State<ModernAudioListScreen> {
 
   Widget _buildAyahItem(MediaItem mediaItem, int index) {
     return ModernListItem(
+ framed: false,
       key: ValueKey('ayah_${mediaItem.id}'),
       index: index + 1,
       title: mediaItem.title,
       subtitle: mediaItem.artist ?? 'unknown_artist_key'.tr,
-      accentColor: Theme.of(context).primaryColor,
-      isFirst: index == 0,
-      isLast: index == _controller.audioList.length - 1,
+      margin: const EdgeInsets.only(bottom: 10),
       onTap: () => _controller.playMediaItem(mediaItem),
     );
   }

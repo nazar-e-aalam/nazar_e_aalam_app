@@ -1,16 +1,18 @@
 // ignore_for_file: deprecated_member_use
+import 'package:nazar_e_alam/view/base/modern/page_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:nazar_e_alam/util/images.dart';
 import 'package:get/get.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 import 'package:nazar_e_alam/data/api/api_client.dart';
 import 'package:nazar_e_alam/helper/route_helper.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
-import 'package:nazar_e_alam/view/screens/dua/local%20stroge%20dua/user_added_dua_list_widget.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/util/images.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'package:nazar_e_alam/view/screens/dhikr/local%20stroge%20dhikr/user_added_dikir_list_widget.dart';
+import 'package:nazar_e_alam/view/screens/dua/local%20stroge%20dua/user_added_dua_list_widget.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 typedef Json = Map<String, dynamic>;
 const languages = {
@@ -78,7 +80,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
   bool favorites = false;
   late Set<String> saved = (prefs.getStringList('collection.saved.v1') ?? [])
       .toSet();
-  String get lang => language(Get.locale?.languageCode);
+  String get section => widget.dhikr ? 'dhikr' : 'dua';
+  String get lang => PageLanguage.of(section);
   @override
   void initState() {
     super.initState();
@@ -169,50 +172,27 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   void personal() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: CustomAppBar(
-            title: (widget.dhikr ? 'added_dhikr' : 'added_dua').tr,
-            isBackButtonExist: true,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.add, color: Colors.white),
-                onPressed: () => Get.toNamed(
-                  widget.dhikr ? RouteHelper.addDhikr : RouteHelper.duaAdd,
-                ),
-              ),
-            ],
+    Get.to(
+      () => ModernScaffold(
+        title: (widget.dhikr ? 'added_dhikr' : 'added_dua').tr,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_rounded),
+            onPressed: () => Get.toNamed(
+              widget.dhikr ? RouteHelper.addDhikr : RouteHelper.duaAdd,
+            ),
           ),
-          body: SafeArea(
-            top: false,
-            child: widget.dhikr ? UserAddedDikirWidget() : UserAddedDuaWidget(),
-          ),
-        ),
+        ],
+        body: widget.dhikr
+            ? const UserAddedDikirWidget()
+            : const UserAddedDuaWidget(),
       ),
     );
   }
 
-  Widget heading(String title, {String? count}) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 10),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
-        if (count != null)
-          Text(count, style: Theme.of(context).textTheme.labelLarge),
-      ],
-    ),
-  );
   Widget tile(List<Json> rows, int i, String kind) {
     final v = rows[i];
-    final t = Theme.of(context);
+    final p = AppPalette.of(context);
     final ar = kind == 'masnoon-duas'
         ? clean(
             (objects(object(v['content'])['recitations']).isEmpty
@@ -220,72 +200,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 : objects(object(v['content'])['recitations']).first)['arabic'],
           )
         : flat(v, 'ar', 'full_name', fallback: false);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: t.cardColor,
-        borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-        border: Border.all(color: t.primaryColor.withValues(alpha: .13)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-        onTap: () => open(rows, i, kind),
-        child: Padding(
-          padding: EdgeInsets.all(widget.modern ? 14 : 8),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: t.primaryColor.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(widget.modern ? 15 : 8),
-                ),
-                child: Text(
-                  '${i + 1}',
-                  style: TextStyle(
-                    color: t.primaryColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name(v, lang),
-                      style: t.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (widget.modern && ar.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          ar,
-                          textDirection: TextDirection.rtl,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.textTheme.bodyLarge?.copyWith(height: 1.5),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => toggle(v, kind),
-                icon: Icon(
-                  saved.contains(identity(v, kind))
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  color: t.primaryColor,
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, size: 18),
-            ],
+    final marked = saved.contains(identity(v, kind));
+    return ModernListItem(
+      index: i + 1,
+      title: name(v, lang),
+      arabic: ar,
+      margin: const EdgeInsets.only(bottom: 10),
+      onTap: () => open(rows, i, kind),
+      trailingWidget: IconButton(
+        visualDensity: VisualDensity.compact,
+        onPressed: () => toggle(v, kind),
+        icon: AnimatedSwitcher(
+          duration: AppMotion.fast,
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(
+            marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            key: ValueKey(marked),
+            color: p.accent,
           ),
         ),
       ),
@@ -293,13 +225,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   Future<void> categoryPage(Json c, List<Json> rows) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => CollectionCategoryPage(
-          title: localized(c['title'], lang),
-          rows: rows,
-          modern: widget.modern,
-        ),
+    await Get.to(
+      () => CollectionCategoryPage(
+        title: localized(c['title'], lang),
+        rows: rows,
+        modern: widget.modern,
       ),
     );
     if (mounted) {
@@ -311,8 +241,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   Widget categoryCard(Json c, List<Json> rows, int i) {
-    final t = Theme.of(context);
-    final icons = [
+    final p = AppPalette.of(context);
+    const icons = [
       Icons.nights_stay_outlined,
       Icons.mosque,
       Icons.water_drop_outlined,
@@ -329,311 +259,86 @@ class _CollectionScreenState extends State<CollectionScreen> {
       Icons.campaign_outlined,
       Icons.auto_awesome_outlined,
     ];
-    return Material(
-      color: t.cardColor,
-      borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-        onTap: () => categoryPage(c, rows),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-            border: Border.all(color: t.primaryColor.withValues(alpha: .18)),
-            gradient: widget.modern
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      t.cardColor,
-                      t.primaryColor.withValues(alpha: .09),
-                    ],
-                  )
-                : null,
+    return ModernCard(
+      framed: true,
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(12),
+      onTap: () => categoryPage(c, rows),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ModernIconBadge(icon: icons[i % icons.length], size: 36),
+              const Spacer(),
+              Text('${rows.length}', style: AppType.caption(p)),
+            ],
           ),
-          child: widget.modern
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: t.primaryColor.withValues(alpha: .10),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        icons[i % icons.length],
-                        color: t.primaryColor,
-                        size: 21,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Text(
-                        localized(c['title'], lang),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${rows.length} · ${'all_duas'.tr}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.textTheme.labelSmall,
-                    ),
-                  ],
-                )
-              : Row(
-                  children: [
-                    Icon(icons[i % icons.length], color: t.primaryColor),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(localized(c['title'], lang))),
-                    Text('${rows.length}'),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-        ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Text(
+              localized(c['title'], lang),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppType.title(p).copyWith(fontSize: 13.5),
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  Widget heading(String title, {String? count}) => ModernSectionHeader(
+    title: title,
+    trailing: count,
+    padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final p = AppPalette.of(context);
     final q = search.text.trim().toLowerCase();
     final categories = data['dua-categories'] ?? [];
+    final masnoon = data['masnoon-duas'] ?? [];
     final kinds = widget.dhikr ? ['dhikrs'] : ['masnoon-duas', 'duas'];
-    final visible = <String, List<Json>>{};
-    List<Json> filtered(String k) => visible.putIfAbsent(
-      k,
-      () => (data[k] ?? [])
-          .where(
-            (v) =>
-                (!favorites || saved.contains(identity(v, k))) &&
-                (q.isEmpty ||
-                    languages.keys.any(
-                      (l) => name(v, l).toLowerCase().contains(q),
-                    )),
-          )
-          .toList(),
-    );
+    List<Json> filtered(String k) => (data[k] ?? [])
+        .where(
+          (v) =>
+              (!favorites || saved.contains(identity(v, k))) &&
+              (q.isEmpty ||
+                  languages.keys.any(
+                    (l) => name(v, l).toLowerCase().contains(q),
+                  )),
+        )
+        .toList();
     final browsing = q.isEmpty && !favorites;
     final total = kinds.fold<int>(0, (n, k) => n + (data[k]?.length ?? 0));
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: widget.dhikr ? 'all_dhikr'.tr : 'all_duas'.tr,
-        isBackButtonExist: widget.appBackButton,
-        actions: [
-          IconButton(
-            tooltip: 'collection_saved'.tr,
-            icon: Icon(
-              favorites ? Icons.bookmark : Icons.bookmark_border,
-              color: Colors.white,
-            ),
-            onPressed: () => setState(() => favorites = !favorites),
+
+    Widget box(Widget child) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverToBoxAdapter(child: child),
+    );
+
+    return ModernScaffold(
+      title: widget.dhikr ? 'all_dhikr'.tr : 'all_duas'.tr,
+      back: widget.appBackButton,
+      actions: [
+        PageLanguageButton(section: section, onChanged: () => setState(() {})),
+        IconButton(
+          tooltip: 'collection_saved'.tr,
+          icon: Icon(
+            favorites ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          onRefresh: refresh,
-          child: ListView(
-            controller: scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              16,
-              24,
-              16,
-              widget.modern && !widget.appBackButton ? 120 : 24,
-            ),
-            children: [
-              if (widget.modern && browsing)
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(26),
-                    gradient: LinearGradient(
-                      colors: [t.primaryColor, const Color(0xffA94720)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SvgPicture.asset(
-                        widget.dhikr ? Images.Icon_Dikir : Images.Icon_Dua,
-                        width: 42,
-                        height: 42,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        widget.dhikr ? 'all_dhikr'.tr : 'collection_masnoon'.tr,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '$total · ${widget.dhikr ? 'all_dhikr'.tr : 'all_duas'.tr}',
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      if (!widget.dhikr)
-                        Text(
-                          '${categories.length} · ${'collection_occasions'.tr}',
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                      if (widget.dhikr &&
-                          (data['dhikrs'] ?? []).isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          name(data['dhikrs']!.first, lang),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                          ),
-                        ),
-                        TextButton.icon(
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () => open(data['dhikrs']!, 0, 'dhikrs'),
-                          icon: const Icon(Icons.menu_book_outlined),
-                          label: Text('collection_recitation'.tr),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: search,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: t.cardColor,
-                  hintText: 'collection_search'.tr,
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(search.clear),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              if (favorites) heading('collection_saved'.tr),
-              if (browsing) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => setState(() => favorites = true),
-                        icon: const Icon(Icons.bookmark_border),
-                        label: Text('collection_saved'.tr),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: personal,
-                        icon: const Icon(Icons.edit_note),
-                        label: Text(
-                          (widget.dhikr ? 'added_dhikr' : 'added_dua').tr,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                for (final k in kinds) ...[
-                  for (final v in (data[k] ?? []).where(
-                    (v) =>
-                        identity(v, k) ==
-                        prefs.getString('collection.recent.$k'),
-                  ))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Material(
-                        color: t.primaryColor.withValues(alpha: .10),
-                        borderRadius: BorderRadius.circular(20),
-                        child: ListTile(
-                          leading: Icon(Icons.history, color: t.primaryColor),
-                          title: Text('collection_continue'.tr),
-                          subtitle: Text(name(v, lang)),
-                          trailing: const Icon(Icons.arrow_forward),
-                          onTap: () => open(data[k]!, data[k]!.indexOf(v), k),
-                        ),
-                      ),
-                    ),
-                ],
-              ],
-              if (loading.isNotEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: LinearProgressIndicator(),
-                ),
-              if (errors.isNotEmpty)
-                TextButton.icon(
-                  onPressed: refresh,
-                  icon: const Icon(Icons.refresh),
-                  label: Text('collection_retry'.tr),
-                ),
-              if (!widget.dhikr && browsing && categories.isNotEmpty) ...[
-                heading(
-                  'collection_occasions'.tr,
-                  count: '${categories.length}',
-                ),
-                if (widget.modern)
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    itemCount: categories.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisExtent: 116,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                        ),
-                    itemBuilder: (_, i) => categoryCard(
-                      categories[i],
-                      (data['masnoon-duas'] ?? [])
-                          .where((v) => v['category_id'] == categories[i]['id'])
-                          .toList(),
-                      i,
-                    ),
-                  )
-                else
-                  for (int i = 0; i < categories.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: categoryCard(
-                        categories[i],
-                        (data['masnoon-duas'] ?? [])
-                            .where(
-                              (v) => v['category_id'] == categories[i]['id'],
-                            )
-                            .toList(),
-                        i,
-                      ),
-                    ),
-              ],
-              for (final k in kinds) ...[
+          onPressed: () => setState(() => favorites = !favorites),
+        ),
+      ],
+      body: Builder(
+        builder: (context) {
+          final sections = <Widget>[];
+          for (final k in kinds) {
+            final rows = filtered(k);
+            sections.add(
+              box(
                 heading(
                   (k == 'masnoon-duas'
                           ? 'collection_masnoon'
@@ -641,16 +346,155 @@ class _CollectionScreenState extends State<CollectionScreen> {
                           ? 'collection_general'
                           : 'all_dhikr')
                       .tr,
-                  count: '${filtered(k).length}',
+                  count: '${rows.length}',
                 ),
-                if (filtered(k).isEmpty && !loading.contains(k))
-                  Text('collection_empty'.tr),
-                for (int i = 0; i < filtered(k).length; i++)
-                  tile(filtered(k), i, k),
+              ),
+            );
+            if (rows.isEmpty && !loading.contains(k)) {
+              sections.add(
+                box(Text('collection_empty'.tr, style: AppType.muted(p))),
+              );
+            }
+            sections.add(
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (_, i) =>
+                      Reveal(index: i, enabled: i < 8, child: tile(rows, i, k)),
+                ),
+              ),
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: refresh,
+            child: CustomScrollView(
+              controller: scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                if (browsing)
+                  box(
+                    ModernHero(
+                      svg: widget.dhikr ? Images.Icon_Dikir : Images.Icon_Dua,
+                      title: widget.dhikr
+                          ? 'all_dhikr'.tr
+                          : 'collection_masnoon'.tr,
+                      subtitle: widget.dhikr
+                          ? '$total · ${'all_dhikr'.tr}'
+                          : '$total · ${'all_duas'.tr}\n${categories.length} · ${'collection_occasions'.tr}',
+                    ),
+                  ),
+                box(
+                  ModernSearchField(
+                    controller: search,
+                    hint: 'collection_search'.tr,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                if (browsing)
+                  box(
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      setState(() => favorites = true),
+                                  icon: const Icon(Icons.bookmark_border),
+                                  label: Text('collection_saved'.tr),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: personal,
+                                  icon: const Icon(Icons.edit_note),
+                                  label: Text(
+                                    (widget.dhikr ? 'added_dhikr' : 'added_dua')
+                                        .tr,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          for (final k in kinds)
+                            for (final v in (data[k] ?? []).where(
+                              (v) =>
+                                  identity(v, k) ==
+                                  prefs.getString('collection.recent.$k'),
+                            ))
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: ModernListItem(
+                                  index: 0,
+                                  leading: const ModernIconBadge(
+                                    icon: Icons.history_rounded,
+                                  ),
+                                  title: 'collection_continue'.tr,
+                                  subtitle: name(v, lang),
+                                  margin: EdgeInsets.zero,
+                                  onTap: () =>
+                                      open(data[k]!, data[k]!.indexOf(v), k),
+                                ),
+                              ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (loading.isNotEmpty) box(const ModernLoader()),
+                if (errors.isNotEmpty)
+                  box(
+                    TextButton.icon(
+                      onPressed: refresh,
+                      icon: const Icon(Icons.refresh),
+                      label: Text('collection_retry'.tr),
+                    ),
+                  ),
+                if (!widget.dhikr && browsing && categories.isNotEmpty) ...[
+                  box(
+                    heading(
+                      'collection_occasions'.tr,
+                      count: '${categories.length}',
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverGrid.builder(
+                      itemCount: categories.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 240,
+                            mainAxisExtent: 112,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                          ),
+                      itemBuilder: (_, i) => categoryCard(
+                        categories[i],
+                        masnoon
+                            .where(
+                              (v) => v['category_id'] == categories[i]['id'],
+                            )
+                            .toList(),
+                        i,
+                      ),
+                    ),
+                  ),
+                ],
+                ...sections,
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
               ],
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -672,56 +516,51 @@ class CollectionCategoryPage extends StatefulWidget {
 
 class _CollectionCategoryPageState extends State<CollectionCategoryPage> {
   final prefs = Get.find<SharedPreferences>();
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final lang = language(Get.locale?.languageCode);
+    final lang = PageLanguage.of(
+      widget.rows.isNotEmpty && widget.rows.first['content'] != null
+          ? 'dua'
+          : 'dhikr',
+    );
     final saved = (prefs.getStringList('collection.saved.v1') ?? []).toSet();
-    return Scaffold(
-      appBar: CustomAppBar(title: widget.title, isBackButtonExist: true),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-          children: [
-            if (widget.rows.isEmpty) Text('collection_empty'.tr),
-            for (int i = 0; i < widget.rows.length; i++)
-              Card(
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(widget.modern ? 20 : 8),
-                  side: BorderSide(
-                    color: t.primaryColor.withValues(alpha: .15),
-                  ),
-                ),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: CircleAvatar(child: Text('${i + 1}')),
-                  title: Text(name(widget.rows[i], lang)),
-                  trailing: Icon(
-                    saved.contains(identity(widget.rows[i], 'masnoon-duas'))
-                        ? Icons.bookmark
-                        : Icons.chevron_right,
-                    color: t.primaryColor,
-                  ),
+    return ModernScaffold(
+      title: widget.title,
+      body: widget.rows.isEmpty
+          ? ModernEmptyState(
+              icon: Icons.menu_book_outlined,
+              title: 'collection_empty'.tr,
+            )
+          : Builder(
+              builder: (context) => ModernAnimatedList(
+                padding: ModernStyle.page(context),
+                itemCount: widget.rows.length,
+                itemBuilder: (context, i) => ModernListItem(
+                  index: i + 1,
+                  title: name(widget.rows[i], lang),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  trailingWidget:
+                      saved.contains(identity(widget.rows[i], 'masnoon-duas'))
+                      ? Icon(
+                          Icons.bookmark_rounded,
+                          color: Theme.of(context).primaryColor,
+                        )
+                      : null,
                   onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CollectionReader(
-                          rows: widget.rows,
-                          index: i,
-                          kind: 'masnoon-duas',
-                          modern: widget.modern,
-                        ),
+                    await Get.to(
+                      () => CollectionReader(
+                        rows: widget.rows,
+                        index: i,
+                        kind: 'masnoon-duas',
+                        modern: widget.modern,
                       ),
                     );
                     if (mounted) setState(() {});
                   },
                 ),
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 }
@@ -744,11 +583,10 @@ class CollectionReader extends StatefulWidget {
 
 class _CollectionReaderState extends State<CollectionReader> {
   final prefs = Get.find<SharedPreferences>();
-  final scroll = ScrollController();
   late int index = widget.index;
-  late String lang = language(
-    prefs.getString('collection.reading_language') ?? Get.locale?.languageCode,
-  );
+  int direction = 1;
+  String get section => widget.kind == 'dhikrs' ? 'dhikr' : 'dua';
+  late String lang = PageLanguage.of(section);
   late Set<String> saved = (prefs.getStringList('collection.saved.v1') ?? [])
       .toSet();
   Json get item => widget.rows[index];
@@ -759,20 +597,18 @@ class _CollectionReaderState extends State<CollectionReader> {
     remember();
   }
 
-  @override
-  void dispose() {
-    scroll.dispose();
-    super.dispose();
-  }
-
   void remember() {
     prefs.setString('collection.recent.${widget.kind}', key);
   }
 
   void move(int delta) {
-    setState(() => index += delta);
+    final next = index + delta;
+    if (next < 0 || next >= widget.rows.length) return;
+    setState(() {
+      direction = delta;
+      index = next;
+    });
     remember();
-    if (scroll.hasClients) scroll.jumpTo(0);
   }
 
   Widget block(
@@ -780,46 +616,19 @@ class _CollectionReaderState extends State<CollectionReader> {
     String value, {
     bool rtl = false,
     bool arabic = false,
-  }) => Card(
-    elevation: 0,
-    color: arabic && widget.modern
-        ? Theme.of(context).primaryColor.withValues(alpha: .08)
-        : Theme.of(context).cardColor,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(widget.modern ? 24 : 8),
-      side: BorderSide(
-        color: Theme.of(context).primaryColor.withValues(alpha: .14),
-      ),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label.tr,
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.copy, size: 18),
-                onPressed: () => Clipboard.setData(ClipboardData(text: value)),
-              ),
-            ],
-          ),
-          SelectableText(
-            value,
-            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-            textAlign: arabic ? TextAlign.center : TextAlign.start,
-            style: TextStyle(fontSize: arabic ? 27 : 18, height: 1.8),
-          ),
-        ],
-      ),
-    ),
-  );
+  }) {
+    final settings = Get.find<SettingsController>();
+    return ModernTextBlock(
+      label: label.tr,
+      text: value,
+      arabic: arabic,
+      rtl: rtl,
+      copy: true,
+      fontSize: arabic ? settings.arabicFontSize.value : null,
+      fontFamily: arabic ? settings.selectedArabicFont.fontFamily : null,
+    );
+  }
+
   List<Widget> structured(Json content) {
     final out = <Widget>[];
     final rtl = lang == 'ar' || lang == 'ur';
@@ -870,153 +679,150 @@ class _CollectionReaderState extends State<CollectionReader> {
     return out;
   }
 
-  @override
-  Widget build(BuildContext context) {
+  void toggleSaved() {
+    setState(() {
+      if (!saved.add(key)) saved.remove(key);
+    });
+    prefs.setStringList('collection.saved.v1', saved.toList());
+  }
+
+  void share() {
+    final masnoon = widget.kind == 'masnoon-duas';
+    final ar = flat(item, 'ar', 'full_name', fallback: false);
+    final rec = flat(item, lang, 'full_name', fallback: false);
+    final text = masnoon
+        ? objects(object(item['content'])['recitations'])
+              .map((r) => clean(r['arabic']))
+              .join('\n')
+        : [ar, rec].where((s) => s.isNotEmpty).toSet().join('\n');
+    SharePlus.instance.share(ShareParams(text: '${name(item, lang)}\n$text'));
+  }
+
+  Widget page(BuildContext context) {
     final rtl = lang == 'ar' || lang == 'ur';
     final ar = flat(item, 'ar', 'full_name', fallback: false);
     final rec = flat(item, lang, 'full_name', fallback: false);
     final faz = flat(item, lang, 'fazilat', fallback: false);
     final masnoon = widget.kind == 'masnoon-duas';
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: name(item, lang),
-        isBackButtonExist: true,
-        actions: [
-          IconButton(
-            icon: Icon(
-              saved.contains(key) ? Icons.bookmark : Icons.bookmark_border,
+    final p = AppPalette.of(context);
+    return ListView(
+      key: ValueKey<int>(index),
+      primary: false,
+      padding: ModernStyle.page(context),
+      children: [
+        ModernHero(
+          title: name(item, lang),
+          subtitle: '${index + 1} / ${widget.rows.length}',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: (index + 1) / widget.rows.length,
               color: Colors.white,
+              backgroundColor: Colors.white24,
+              minHeight: 4,
             ),
-            onPressed: () {
-              setState(() {
-                if (!saved.add(key)) saved.remove(key);
-              });
-              prefs.setStringList('collection.saved.v1', saved.toList());
-            },
           ),
-          IconButton(
-            icon: const Icon(Icons.share, color: Colors.white),
-            onPressed: () {
-              final text = masnoon
-                  ? objects(
-                      object(item['content'])['recitations'],
-                    ).map((r) => clean(r['arabic'])).join('\n')
-                  : [ar, rec].where((s) => s.isNotEmpty).toSet().join('\n');
-              SharePlus.instance.share(
-                ShareParams(text: '${name(item, lang)}\n$text'),
-              );
-            },
-          ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                controller: scroll,
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(widget.modern ? 20 : 8),
-                    decoration: BoxDecoration(
-                      color: widget.modern
-                          ? Theme.of(
-                              context,
-                            ).primaryColor.withValues(alpha: .10)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${index + 1} / ${widget.rows.length}',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          name(item, lang),
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 14),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: (index + 1) / widget.rows.length,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(child: Text('collection_language'.tr)),
-                      DropdownButton<String>(
-                        value: lang,
-                        items: languages.entries
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e.key,
-                                child: Text(e.value),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (v) {
-                          if (v != null) {
-                            setState(() => lang = v);
-                            prefs.setString('collection.reading_language', v);
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                  if (masnoon)
-                    ...structured(object(item['content']))
-                  else ...[
-                    if (ar.isNotEmpty)
-                      block('collection_arabic', ar, rtl: true, arabic: true),
-                    if (lang != 'ar' && rec.isNotEmpty && rec != ar)
-                      block('collection_recitation', rec, rtl: rtl),
-                    if (lang != 'ar' && rec.isEmpty)
-                      Text('collection_missing'.tr),
-                    if (faz.isNotEmpty)
-                      block('collection_fazilat', faz, rtl: rtl),
-                  ],
-                  if (widget.kind == 'dhikrs')
-                    CollectionCounter(
-                      key: ValueKey(key),
-                      id: item['id'].toString(),
-                      modern: widget.modern,
-                    ),
-                ],
+        ),
+        ModernCard(
+          framed: true,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('collection_language'.tr, style: AppType.muted(p)),
               ),
-            ),
+              DropdownButton<String>(
+                value: lang,
+                underline: const SizedBox.shrink(),
+                dropdownColor: p.surface,
+                items: languages.entries
+                    .map(
+                      (e) =>
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() => lang = v);
+                    PageLanguage.save(section, v);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+        if (masnoon)
+          ...structured(object(item['content']))
+        else ...[
+          if (ar.isNotEmpty)
+            block('collection_arabic', ar, rtl: true, arabic: true),
+          if (lang != 'ar' && rec.isNotEmpty && rec != ar)
+            block('collection_recitation', rec, rtl: rtl),
+          if (lang != 'ar' && rec.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: index == 0 ? null : () => move(-1),
-                      child: Text('collection_previous'.tr),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: index == widget.rows.length - 1
-                          ? null
-                          : () => move(1),
-                      child: Text('collection_next'.tr),
-                    ),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text('collection_missing'.tr, style: AppType.muted(p)),
             ),
-          ],
+          if (faz.isNotEmpty) block('collection_fazilat', faz, rtl: rtl),
+        ],
+        if (widget.kind == 'dhikrs')
+          CollectionCounter(
+            key: ValueKey(key),
+            id: item['id'].toString(),
+            modern: widget.modern,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ModernScaffold(
+      title: name(item, lang),
+      actions: [
+        IconButton(
+          icon: Icon(
+            saved.contains(key)
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_border_rounded,
+          ),
+          onPressed: toggleSaved,
+        ),
+        IconButton(icon: const Icon(Icons.share_rounded), onPressed: share),
+      ],
+      bottomBar: ModernPagerBar(
+        previousLabel: 'collection_previous'.tr,
+        nextLabel: 'collection_next'.tr,
+        onPrevious: index == 0 ? null : () => move(-1),
+        onNext: index == widget.rows.length - 1 ? null : () => move(1),
+      ),
+      body: GestureDetector(
+        onHorizontalDragEnd: (details) {
+          final velocity = details.primaryVelocity ?? 0;
+          if (velocity.abs() > 350) move(velocity < 0 ? 1 : -1);
+        },
+        child: AnimatedSwitcher(
+          duration: AppMotion.base,
+          switchInCurve: AppMotion.emphasized,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: Offset(
+                  child.key == ValueKey<int>(index)
+                      ? 0.08 * direction
+                      : -0.08 * direction,
+                  0,
+                ),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(
+            key: ValueKey<int>(index),
+            child: Builder(builder: (context) => page(context)),
+          ),
         ),
       ),
     );
@@ -1035,9 +841,8 @@ class _CollectionCounterState extends State<CollectionCounter> {
   final prefs = Get.find<SharedPreferences>();
   late int count = prefs.getInt(widget.id) ?? 0;
   late int target = prefs.getInt('collection.target.${widget.id}') ?? 33;
-  bool busy = false;
+
   void change(int value) {
-    if (busy) return;
     final previous = count;
     setState(() => count = value < 0 ? 0 : value);
     prefs.setInt(widget.id, count);
@@ -1051,28 +856,14 @@ class _CollectionCounterState extends State<CollectionCounter> {
   }
 
   Future<void> reset() async {
-    if (busy) return;
-    setState(() => busy = true);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('collection_reset'.tr),
-        content: Text('$count → 0'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('collection_cancel'.tr),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text('collection_reset'.tr),
-          ),
-        ],
-      ),
+    final ok = await showModernConfirm(
+      context,
+      title: 'collection_reset'.tr,
+      message: '$count → 0',
+      confirm: 'collection_reset'.tr,
+      cancel: 'collection_cancel'.tr,
     );
-    if (!mounted) return;
-    setState(() => busy = false);
-    if (ok == true) change(0);
+    if (mounted && ok) change(0);
   }
 
   void choose(int n) {
@@ -1081,154 +872,13 @@ class _CollectionCounterState extends State<CollectionCounter> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final accent = t.primaryColor;
-    final remainder = target > 0 ? count % target : 0;
-    final progress = target == 0
-        ? 0.0
-        : count > 0 && remainder == 0
-        ? 1.0
-        : remainder / target;
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(widget.modern ? 28 : 8),
-        side: BorderSide(color: accent.withValues(alpha: .15)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'collection_count'.tr,
-                    style: t.textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'collection_reset'.tr,
-                  onPressed: busy ? null : reset,
-                  icon: const Icon(Icons.restart_alt_rounded),
-                ),
-              ],
-            ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final n in [33, 99, 100, 0])
-                  ChoiceChip(
-                    label: Text(n == 0 ? '∞' : '$n'),
-                    selected: target == n,
-                    onSelected: (_) => choose(n),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Semantics(
-              button: true,
-              label: '${'collection_count'.tr}: $count',
-              child: Material(
-                color: Colors.transparent,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: busy ? null : () => change(count + 1),
-                  child: SizedBox(
-                    width: 220,
-                    height: 220,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox.expand(
-                          child: CircularProgressIndicator(
-                            value: progress,
-                            strokeWidth: 7,
-                            backgroundColor: accent.withValues(alpha: .12),
-                            color: accent,
-                            strokeCap: StrokeCap.round,
-                          ),
-                        ),
-                        Container(
-                          width: 194,
-                          height: 194,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: accent.withValues(alpha: .07),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '$count',
-                                style: t.textTheme.displayMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: accent,
-                                ),
-                                maxLines: 1,
-                              ),
-                              Text(
-                                target == 0 ? '∞' : '/ $target',
-                                style: t.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 8),
-                              Icon(
-                                Icons.touch_app_outlined,
-                                color: accent,
-                                size: 22,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (target > 0)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Text('↻ ${count ~/ target}', style: t.textTheme.titleMedium),
-                  Text(
-                    '${count == 0
-                        ? target
-                        : remainder == 0
-                        ? 0
-                        : target - remainder} / $target',
-                    style: t.textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: count == 0 || busy
-                        ? null
-                        : () => change(count - 1),
-                    child: const Icon(Icons.undo_rounded),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: busy ? null : () => change(count + 1),
-                    child: const Icon(Icons.add_rounded),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ModernCounter(
+    label: 'collection_count'.tr,
+    count: count,
+    target: target,
+    onTarget: choose,
+    onReset: reset,
+    onIncrement: () => change(count + 1),
+    onDecrement: () => change(count - 1),
+  );
 }

@@ -2,10 +2,8 @@
 // ignore_for_file: avoid_print, strict_top_level_inference
 
 import 'dart:async';
-// import 'dart:io';
 
 import 'package:flutter/material.dart';
-// import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:geocoding/geocoding.dart' as geo;
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -16,7 +14,6 @@ import 'package:nazar_e_alam/data/api/api_client.dart';
 import 'package:nazar_e_alam/data/model/response/city_model.dart';
 import 'package:nazar_e_alam/data/model/response/todays_prayer_time_model.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
-import 'package:nazar_e_alam/view/base/custom_snackbar.dart';
 
 class PrayerTimeController extends GetxController implements GetxService {
   final ApiClient apiClient;
@@ -44,7 +41,10 @@ class PrayerTimeController extends GetxController implements GetxService {
   RxString currentAddressFull =
       '--'.obs; // "Nadiad, Gujarat" — what the UI shows
   RxString saveAddress = '--'.obs;
-  RxBool isLocationDenied = false.obs;
+
+  /// True when the place comes from the internet address (or an old fix)
+  /// because the phone's location cannot be used.
+  RxBool isApproximate = false.obs;
 
   RxBool isPrayerTimes = false.obs;
   double? latitude;
@@ -100,143 +100,143 @@ class PrayerTimeController extends GetxController implements GetxService {
   Future<bool> resolveLocation({bool forceRefresh = false}) async {
     final prefs = await SharedPreferences.getInstance();
 
-    final permission = await Geolocator.checkPermission();
-
-    if (permission != LocationPermission.always &&
-        permission != LocationPermission.whileInUse) {
-      return false;
-    }
-
-    if (!forceRefresh && _hasValidLocationCache(prefs)) {
-      _restoreLocationCache(prefs);
-      debugPrint('Location loaded from cache');
-      return true;
-    }
-
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      return false;
-    }
-
     try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
+      final permission = await Geolocator.checkPermission();
+      final allowed =
+          permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse;
 
-      latitude = position.latitude;
-      longitude = position.longitude;
+      if (allowed && await Geolocator.isLocationServiceEnabled()) {
+        if (!forceRefresh && _hasValidLocationCache(prefs)) {
+          _restoreLocationCache(prefs);
+          isApproximate.value = false;
+          return true;
+        }
 
-      final geocoding = geo.Geocoding();
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        ).timeout(const Duration(seconds: 15));
+        latitude = position.latitude;
+        longitude = position.longitude;
 
-      final addresses = await geocoding.placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
+        final addresses = await geo.Geocoding().placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        if (addresses.isNotEmpty) _applyPlacemark(addresses.first);
 
-      if (addresses.isNotEmpty) {
-        _applyPlacemark(addresses.first);
+        await _saveLocationCache(prefs, position);
+        isApproximate.value = false;
+        return true;
       }
-
-      await _saveLocationCache(prefs, position);
-
-      debugPrint('Location refreshed from GPS');
-      return true;
     } catch (e) {
       debugPrint('Location resolution failed: $e');
+    }
+
+    if (await _resolveByIp()) return true;
+
+    // No internet either: fall back to the last place the phone reported.
+    if (prefs.getDouble(_locationLatKey) != null) {
+      _restoreLocationCache(prefs);
+      isApproximate.value = true;
+      return true;
+    }
+    return false;
+  }
+
+  /// City level location from the server.
+  Future<bool> _resolveByIp() async {
+    try {
+      final response = await apiClient.getData(
+        Endpoints.GET_LOCATION,
+        cacheDuration: const Duration(minutes: 10),
+        offlineFallback: true,
+      );
+      dynamic body = response.body;
+      if (body is Map && body['data'] is Map) body = body['data'];
+      if (response.statusCode != 200 || body is! Map) return false;
+
+      final city = body['city']?.toString().trim() ?? '';
+      final state = body['state']?.toString().trim() ?? '';
+      var lat = (body['lat'] as num?)?.toDouble();
+      var lon = (body['lon'] as num?)?.toDouble();
+      if (lat == null || lon == null) {
+        final found = await _coordinatesOf(
+          [city, state, body['country']?.toString() ?? '']
+              .where((s) => s.isNotEmpty)
+              .join(', '),
+        );
+        if (found == null) return false;
+        (lat, lon) = found;
+      }
+
+      latitude = lat;
+      longitude = lon;
+      currentAddress.value = city.isEmpty ? '--' : city;
+      currentAddressFull.value = [
+        city,
+        state,
+      ].where((s) => s.isNotEmpty).join(', ');
+      isApproximate.value = true;
+      return true;
+    } catch (e) {
+      debugPrint('Approximate location failed: $e');
       return false;
     }
   }
 
-  Future<void> getLocation() async {
-    bool serviceEnabled = false;
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    LocationPermission permission;
+  Future<(double, double)?> _coordinatesOf(String place) async {
+    if (place.isEmpty) return null;
+    try {
+      final found = await geo.Geocoding().locationFromAddress(place);
+      if (found.isEmpty) return null;
+      return (found.first.latitude, found.first.longitude);
+    } catch (e) {
+      debugPrint('Could not find "$place": $e');
+      return null;
+    }
+  }
 
-    // Check if location services are enabled
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      // If not enabled, prompt user to enable location services
+  /// Asks for permission once, then loads times for wherever we can tell the
+  /// phone is. Never opens the phone's settings by itself.
+  Future<void> getLocation() async {
+    try {
+      if (await Geolocator.checkPermission() == LocationPermission.denied) {
+        await Geolocator.requestPermission();
+      }
+    } catch (e) {
+      debugPrint('Location permission: $e');
+    }
+    await _reload();
+  }
+
+  /// The "turn on location" button.
+  Future<void> turnOnLocation() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      // Times reload when the app comes back to the front.
       await Geolocator.openLocationSettings();
       return;
     }
-
-    // Check location permission status
-    permission = await Geolocator.checkPermission();
-
+    var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
-      // If permission is denied, request permission from the user
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        //   If permission is still denied, show a message to the user using GetX's Snackbar
-        showCustomSnackBar(
-          "for_getting_Automatic_Prayer_Time_Nearby_Mosque_Qibla_Compass_need_to_enable_location_permission"
-              .tr,
-          isError: true,
-        );
-
-        await prefs.setBool("isLocationDenied", true);
-        bool? storedFontSize = prefs.getBool("isLocationDenied");
-        if (storedFontSize != null) {
-          isLocationDenied.value = storedFontSize;
-        }
-
-        return;
-      }
-    } else if (permission == LocationPermission.deniedForever) {
-      // If permission is permanently denied, show a message to the user using GetX's Snackbar
-      showCustomSnackBar(
-        "for_getting_Automatic_Prayer_Time_Nearby_Mosque_Qibla_Compass_need_to_enable_location_permission"
-            .tr,
-        isError: true,
-        onTap: () => openAppSettings(),
-      );
-
-      await prefs.setBool("isLocationDenied", true);
-      bool? storedFontSize = prefs.getBool("isLocationDenied");
-      if (storedFontSize != null) {
-        isLocationDenied.value = storedFontSize;
-      }
+    }
+    if (permission == LocationPermission.deniedForever) {
+      await openAppSettings();
       return;
     }
+    await _reload(force: true);
+  }
 
-    // If permission is granted, retrieve the current position
-    if (serviceEnabled) {
-      try {
-        final resolved = await resolveLocation();
-
-        if (!resolved) {
-          debugPrint('Unable to resolve location');
-          return;
-        }
-
-        final prefs = await SharedPreferences.getInstance();
-
-        final isPrayerTme = prefs.getBool(AppConstants.isPrayerTme) ?? false;
-
-        isPrayerTimes.value = isPrayerTme;
-
-        final savedCityName = prefs.getString(AppConstants.saveCityName);
-
-        await fetchPrayerTime(
-          reload: false,
-          isManualPrayerTme: isPrayerTme,
-          manualCity: savedCityName ?? currentAddress.value,
-        );
-
-        update();
-      } catch (e) {
-        await prefs.setBool("isLocationDenied", true);
-        bool? storedFontSize = prefs.getBool("isLocationDenied");
-        if (storedFontSize != null) {
-          isLocationDenied.value = storedFontSize;
-        }
-        showCustomSnackBar(
-          "for_getting_Automatic_Prayer_Time_Nearby_Mosque_Qibla_Compass_need_to_enable_location_permission"
-              .tr,
-          isError: true,
-          onTap: () => openAppSettings(),
-        );
-      }
-    }
+  Future<void> _reload({bool force = false}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final manual = prefs.getBool(AppConstants.isPrayerTme) ?? false;
+    isPrayerTimes.value = manual;
+    await fetchPrayerTime(
+      reload: force,
+      isManualPrayerTme: manual,
+      manualCity: prefs.getString(AppConstants.saveCityName),
+    );
   }
 
   // Calculation Methods
@@ -320,7 +320,6 @@ class PrayerTimeController extends GetxController implements GetxService {
     _isFetchingPrayerTime = true;
 
     try {
-      // reload ? isprayerTimeLoading(true) : isprayerTimeLoading(false);
 
       // Store the prayer time type
       isManualPrayerTime.value = isManualPrayerTme;
@@ -334,12 +333,21 @@ class PrayerTimeController extends GetxController implements GetxService {
       DateTime currentDate = DateTime.now();
       String formattedDate = DateFormat('yyyy-MM-dd').format(currentDate);
 
-      // var prayerMethod = _selectedCalculationMethod;
-      // var school = _selectedPrayerMadhab;
-
-      // final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-      // final timezone = timezoneInfo.identifier;
-      final resolved = await resolveLocation();
+      var resolved = false;
+      final picked = prefs.getString(AppConstants.saveCityName) ?? '';
+      if (isManualPrayerTme && picked.isNotEmpty) {
+        final found = await _coordinatesOf('$picked, India') ??
+            await _coordinatesOf(picked);
+        if (found != null) {
+          latitude = found.$1;
+          longitude = found.$2;
+          currentAddress.value = picked;
+          currentAddressFull.value = picked;
+          isApproximate.value = false;
+          resolved = true;
+        }
+      }
+      if (!resolved) resolved = await resolveLocation(forceRefresh: reload);
 
       if (!resolved || latitude == null || longitude == null) {
         debugPrint('Prayer time: Location unavailable');
@@ -371,7 +379,6 @@ class PrayerTimeController extends GetxController implements GetxService {
 
   // Get Prayer Owakt Function
   prayerNameAndTimes() {
-    // Get Cuttent Time Variable =====>
     String currentTime = DateFormat.Hms().format(DateTime.now());
     // print("currentTime========> $currentTime");
     //18:15:56

@@ -1,16 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:nazar_e_alam/view/base/modern/page_language.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import '../model/memorable_days_model.dart';
 import '../service/memorable_days_local_service.dart';
 
-String memorableLanguage() {
-  final locale = Get.locale ?? Get.deviceLocale;
-  const allowed = {'en', 'gu', 'hi', 'sw', 'ar', 'ur'};
-  final code = locale?.languageCode ?? 'gu';
-  return allowed.contains(code) ? code : 'gu';
-}
+String memorableLanguage() => PageLanguage.of('memorable');
 
 const memorableLabels = <String, Map<String, String>>{
   'title': {
@@ -65,32 +61,15 @@ class MemorableMonthLoader extends StatelessWidget {
     future: MemorableDaysLocalService.load(),
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Unable to load Memorable Days: ${snapshot.error}',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () {
-                    MemorableDaysLocalService.clearCache();
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: Text(memorableLabel('retry')),
-                ),
-              ],
-            ),
-          ),
+        return ModernErrorState(
+          message: 'Unable to load Memorable Days: ${snapshot.error}',
+          onRetry: () {
+            MemorableDaysLocalService.clearCache();
+            (context as Element).markNeedsBuild();
+          },
         );
       }
-      if (!snapshot.hasData) {
-        return const Center(child: CircularProgressIndicator());
-      }
+      if (!snapshot.hasData) return const ModernLoader();
       return builder(context, snapshot.data!.months);
     },
   );

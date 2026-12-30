@@ -1,13 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:nazar_e_alam/view/base/modern/page_language.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:nazar_e_alam/controller/mubarak_names_controller.dart';
 import 'package:nazar_e_alam/data/repository/mubarak_names_repository.dart';
-import 'package:nazar_e_alam/theme/modern_light_theme.dart';
-import 'package:nazar_e_alam/util/dimensions.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
 import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'modern_mubarak_name_details_screen.dart';
 
@@ -47,78 +45,49 @@ class _ModernMubarakNamesListScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final language = Get.locale?.languageCode ?? 'en';
+    final language = PageLanguage.of('mubarak');
 
-    return Scaffold(
-      backgroundColor: dark
-          ? theme.scaffoldBackgroundColor
-          : AppColorModern.scaffoldBackground,
-      appBar: CustomAppBar(title: title, isBackButtonExist: true),
-      body: SafeArea(
-        child: GetBuilder<MubarakNamesController>(
-          builder: (controller) {
-            if (controller.currentCategory != widget.category ||
-                controller.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+    return ModernScaffold(
+      title: title,
+      body: GetBuilder<MubarakNamesController>(
+        builder: (controller) {
+          if (controller.currentCategory != widget.category ||
+              controller.isLoading) {
+            return const ModernLoader();
+          }
 
-            if (controller.errorMessage != null) {
-              return Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(controller.errorMessage!),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => controller.loadCategory(widget.category),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            if (controller.names.isEmpty) {
-              return ModernEmptyState(
-                icon: Icons.menu_book_outlined,
-                title: 'no_data_found'.tr,
-                subtitle: title,
-              );
-            }
-
-            return ModernGlassPanel(
-              color: dark ? const Color(0x0AFFFFFF) : AppColorModern.glassFill,
-              child: ModernAnimatedList(
-                itemCount: controller.names.length,
-                padding: const EdgeInsets.fromLTRB(
-                  Dimensions.PADDING_SIZE_DEFAULT,
-                  10,
-                  Dimensions.PADDING_SIZE_DEFAULT,
-                  Dimensions.PADDING_SIZE_EXTRA_LARGE,
-                ),
-                itemBuilder: (context, index) {
-                  final name = controller.names[index];
-
-                  return ModernListItem(
-                    key: ValueKey('${widget.category.name}_${name.id}'),
-                    index: index + 1,
-                    title: name.name(language),
-                    subtitle: name.arabicName,
-                    trailing: null,
-                    accentColor: theme.primaryColor,
-                    isFirst: index == 0,
-                    isLast: index == controller.names.length - 1,
-                    onTap: () {
-                      Get.to(() => ModernMubarakNameDetailsScreen(name: name));
-                    },
-                  );
-                },
-              ),
+          if (controller.errorMessage != null) {
+            return ModernErrorState(
+              message: controller.errorMessage!,
+              onRetry: () => controller.loadCategory(widget.category),
             );
-          },
-        ),
+          }
+
+          if (controller.names.isEmpty) {
+            return ModernEmptyState(
+              icon: Icons.menu_book_outlined,
+              title: 'no_data_found'.tr,
+              subtitle: title,
+            );
+          }
+
+          return ModernAnimatedList(
+            itemCount: controller.names.length,
+            padding: ModernStyle.page(context),
+            itemBuilder: (context, index) {
+              final name = controller.names[index];
+              return ModernListItem(
+                key: ValueKey('${widget.category.name}_${name.id}'),
+                index: index + 1,
+                title: name.name(language),
+                arabic: name.arabicName,
+                margin: const EdgeInsets.only(bottom: 10),
+                onTap: () =>
+                    Get.to(() => ModernMubarakNameDetailsScreen(name: name)),
+              );
+            },
+          );
+        },
       ),
     );
   }

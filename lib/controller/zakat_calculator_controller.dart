@@ -1,11 +1,8 @@
 // ignore_for_file: deprecated_member_use
 // ignore_for_file: non_constant_identifier_names, prefer_null_aware_operators, strict_top_level_inference
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-// import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 
 class ZakatCalculatorController extends GetxController {
   final zakatCalculatorformkey = GlobalKey<FormState>();
@@ -89,59 +86,33 @@ class ZakatCalculatorController extends GetxController {
 
   getTotalOwn() {
     double ownSum =
-        double.parse(own_bank_cash.text == "" ? "0" : own_bank_cash.text) +
-        double.parse(own_cash.text == "" ? "0" : own_cash.text) +
-        double.parse(own_loan.text == "" ? "0" : own_loan.text) +
-        double.parse(
-          own_money_expected.text == "" ? "0" : own_money_expected.text,
-        ) +
-        double.parse(own_gold.text == "" ? "0" : own_gold.text) +
-        double.parse(own_silver.text == "" ? "0" : own_silver.text) +
-        double.parse(
-          own_shares_bought_exclusively.text == ""
-              ? "0"
-              : own_shares_bought_exclusively.text,
-        ) +
-        double.parse(
-          own_shares_bought.text == "" ? "0" : own_shares_bought.text,
-        ) +
-        double.parse(own_pension.text == "" ? "0" : own_pension.text) +
-        double.parse(own_stocks.text == "" ? "0" : own_stocks.text) +
-        double.parse(own_cash_isa.text == "" ? "0" : own_cash_isa.text) +
-        double.parse(
-          own_cryptocurrency.text == "" ? "0" : own_cryptocurrency.text,
-        ) +
-        double.parse(
-          own_business_cash.text == "" ? "0" : own_business_cash.text,
-        ) +
-        double.parse(
-          own_business_receivables.text == ""
-              ? "0"
-              : own_business_receivables.text,
-        ) +
-        double.parse(
-          own_business_stock.text == "" ? "0" : own_business_stock.text,
-        );
+        _amount(own_bank_cash) +
+        _amount(own_cash) +
+        _amount(own_loan) +
+        _amount(own_money_expected) +
+        _amount(own_gold) +
+        _amount(own_silver) +
+        _amount(own_shares_bought_exclusively) +
+        _amount(own_shares_bought) +
+        _amount(own_pension) +
+        _amount(own_stocks) +
+        _amount(own_cash_isa) +
+        _amount(own_cryptocurrency) +
+        _amount(own_business_cash) +
+        _amount(own_business_receivables) +
+        _amount(own_business_stock);
     ownResult = ownSum;
     totalOwn.text = ownResult.toString();
   }
 
   getTotalOwe() {
     double ownSum =
-        double.parse(owe_mortgage.text == "" ? "0" : owe_mortgage.text) +
-        double.parse(
-          owe_utility_bills.text == "" ? "0" : owe_utility_bills.text,
-        ) +
-        double.parse(
-          owe_personal_loans.text == "" ? "0" : owe_personal_loans.text,
-        ) +
-        double.parse(owe_overdraft.text == "" ? "0" : owe_overdraft.text) +
-        double.parse(owe_credit_card.text == "" ? "0" : owe_credit_card.text) +
-        double.parse(
-          owe_business_libilities.text == ""
-              ? "0"
-              : owe_business_libilities.text,
-        );
+        _amount(owe_mortgage) +
+        _amount(owe_utility_bills) +
+        _amount(owe_personal_loans) +
+        _amount(owe_overdraft) +
+        _amount(owe_credit_card) +
+        _amount(owe_business_libilities);
     oweResult = ownSum;
     totalOwe.text = oweResult.toString();
   }
@@ -153,17 +124,18 @@ class ZakatCalculatorController extends GetxController {
   }
 
   getZakat() {
-    // if (equalResult > double.parse(totalNisab.text)) {
-    if (equalResult > double.parse('2.9')) {
+    final limit = _parse(nisab);
+    if (equalResult > 0 && equalResult >= limit) {
       total_zakat = (equalResult * 2.5) / 100;
-      // totalZakat.text = "${Get.find<SettingsController>().mosqueSettingsApiData!.data!.automaticPayerTime == true ? "" : Get.find<SettingsController>().mosqueSettingsApiData!.data!.currencySymbol} $total_zakat";
-      totalZakat.text = "hello";
-
-      if (kDebugMode) {
-        print("total Zakat =====> ${totalZakat.text}");
-      }
+      totalZakat.text = total_zakat.toStringAsFixed(2);
     } else {
+      total_zakat = 0;
       totalZakat.text = "zakat_is_not_obligatory_on_you".tr;
     }
   }
+
+  double _parse(String text) =>
+      double.tryParse(text.replaceAll(',', '').trim()) ?? 0;
+
+  double _amount(TextEditingController field) => _parse(field.text);
 }

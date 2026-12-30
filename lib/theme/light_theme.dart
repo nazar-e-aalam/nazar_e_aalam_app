@@ -41,7 +41,6 @@ class AppColor {
   static const Color goldColor = Color(0xFFF58220);
   static const Color blueColor = Color(0xFF2B2118); // warm near-black
 
-  // New brand extras (use these in new UI)
   static const Color crimson = Color(0xFFE8202A);
   static const Color success = Color(0xFF00A650);
   static const Color ink = Color(0xFF1A1A1A);

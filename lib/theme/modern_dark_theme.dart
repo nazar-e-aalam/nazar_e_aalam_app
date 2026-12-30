@@ -49,7 +49,6 @@ class AppColorModernDark {
   static const Color accentGreen = Color(0xFFF58220);
   static const Color chipGreenBackground = Color(0xFF2B1D13);
 
-  // Text
   static const Color textPrimary = Color(0xFFFFF4E8);
   static const Color textSecondary = Color(0xFFC9B8A6);
   static const Color textOnGreen = Colors.white;
@@ -71,7 +70,6 @@ class AppColorModernDark {
   static const Color progressTrack = Color(0xFF33291F);
   static const Color iconChipBackground = Color(0xFF2A221B);
 
-  // Glass (new)
   static const Color glassFill = Color(0x33FFFFFF);
   static const Color glassBorder = Color(0x40FFFFFF);
 

@@ -1,4 +1,9 @@
+import 'package:nazar_e_alam/data/support/support_notifications.dart';
 import 'dart:io';
+
+import 'package:get/get.dart';
+import 'package:nazar_e_alam/helper/quran_reminder_service.dart';
+import 'package:nazar_e_alam/helper/route_helper.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -8,7 +13,6 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 abstract class AdhanNotificationService {
-  // Future<void> checkAndRequestPermissions();
   Future<void> initializeNotification();
   Future<void> scheduleNotification({
     required int id,
@@ -32,15 +36,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
     tz.initializeTimeZones();
   }
 
-  // Future<void> _checkNotificationPermission() async {
-  //   if (Platform.isAndroid || Platform.isIOS) {
-  //     var status = await Permission.notification.status;
-  //     if (!status.isGranted) {
-  //       await Permission.notification.request();
-  //     }
-  //   }
-  // }
-
   @override
   Future<void> initializeNotification() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
@@ -48,7 +43,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
 
     final DarwinInitializationSettings initializationSettingsDarwin =
         const DarwinInitializationSettings(
-          // onDidReceiveLocalNotification: _onDidReceiveLocalNotification,
           requestAlertPermission: true,
           requestBadgePermission: true,
           requestSoundPermission: true,
@@ -98,11 +92,6 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
           ?.requestPermissions(alert: true, badge: true, sound: true);
     }
   }
-
-  // @override
-  // Future<void> checkAndRequestPermissions() async {
-  //   await _checkNotificationPermission();
-  // }
 
   @override
   Future<void> scheduleNotification({
@@ -168,20 +157,15 @@ class AdhanNotificationServiceImpl implements AdhanNotificationService {
     return _flutterLocalNotificationsPlugin.pendingNotificationRequests();
   }
 
-  // void _onDidReceiveLocalNotification(
-  //   int id,
-  //   String? title,
-  //   String? body,
-  //   String? payload,
-  // ) async {
-  //   // Implement your own local notification handler here
-  // }
-
   void _onDidReceiveNotificationResponse(
     NotificationResponse notificationResponse,
   ) async {
-    // final String? payload = notificationResponse.payload;
-    // Implement your own notification response handler here
+    // This plugin is shared, so support taps can arrive here too.
+    if (notificationResponse.payload == QuranReminderService.payload) {
+      Get.toNamed(RouteHelper.suraList);
+      return;
+    }
+    SupportNotifications.instance.handlePayload(notificationResponse.payload);
   }
 
   @pragma('vm:entry-point')

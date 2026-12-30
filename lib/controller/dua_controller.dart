@@ -16,7 +16,6 @@ class DuaController extends GetxController implements GetxService {
 
   @override
   void onInit() {
-    // fetchDuaListData();
 
     super.onInit();
   }

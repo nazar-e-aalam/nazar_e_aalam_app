@@ -70,7 +70,6 @@ class OfflineQuranSearchScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: Column(
                             children: [
-                              // arabic ayah ==>
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: Obx(
@@ -91,7 +90,6 @@ class OfflineQuranSearchScreen extends StatelessWidget {
                                 height: Dimensions.PADDING_SIZE_EXTRA_SMALL,
                               ),
 
-                              // arabic ayah ==>
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: Obx(

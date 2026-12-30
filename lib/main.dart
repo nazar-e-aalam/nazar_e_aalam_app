@@ -1,15 +1,20 @@
 import 'data/auth/device_gate.dart';
 import 'data/support/support_notifications.dart';
+
 // ignore_for_file: deprecated_member_use
 import 'package:firebase_core/firebase_core.dart';
+
 import 'firebase_options.dart';
 
 import 'dart:async';
+
 import 'data/support/crash_reporter.dart';
+
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:nazar_e_alam/data/remote_fx/remote_fx.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
@@ -18,6 +23,7 @@ import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/controller/localization_controller.dart';
 import 'package:nazar_e_alam/controller/theme_controller.dart';
 import 'package:nazar_e_alam/helper/theme_helper.dart';
+import 'package:nazar_e_alam/theme/app_motion.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
 import 'package:nazar_e_alam/view/screens/splash/splash_screen.dart';
 
@@ -97,7 +103,6 @@ class _BootstrapState extends State<_Bootstrap> {
     );
 
     debugPrint('Firebase initialization completed');
-    // 1. Audio Service (Background)
     unawaited(
       AudioServiceHelper.init().catchError((Object e, StackTrace st) {
         debugPrint('Audio initialization error: $e');
@@ -116,12 +121,14 @@ class _BootstrapState extends State<_Bootstrap> {
       }),
     );
 
+    // Server animations: cached copies show at once, this only refreshes them.
+    unawaited(RemoteFx.instance.refresh());
+
     // 4. Internet Controller
     if (!Get.isRegistered<InternetController>()) {
       Get.put(InternetController());
     }
 
-    // 5. Location (Background)
     unawaited(
       Get.find<PrayerTimeController>().getLocation().catchError((
         Object e,
@@ -285,22 +292,26 @@ class MyApp extends StatelessWidget {
           darkTheme: AppFonts.localize(darkTheme, loc.locale.languageCode),
           initialRoute: RouteHelper.bottomNavbar,
           getPages: RouteHelper.routes,
-          defaultTransition: Transition.topLevel,
+          customTransition: AppRouteTransition(),
           translations: Messages(languages: activeLanguages),
           fallbackLocale: Locale(
             AppConstants.languages[0].languageCode!,
             AppConstants.languages[0].countryCode!,
           ),
-          transitionDuration: const Duration(milliseconds: 300),
+          transitionDuration: AppMotion.page,
           builder: (context, child) {
-            final layout = Get.find<HomeLayoutController>().currentLayout.value;
-            final activeTheme = themeController.darkTheme
-                ? getAppTheme(layout, true)
-                : getAppTheme(layout, false);
-
             return DeviceGate(
               child: LanguageOnboarding(
-                child: Theme(
+                child: Obx(() {
+                  final layout =
+                      Get.find<HomeLayoutController>().currentLayout.value;
+                  final activeTheme = getAppTheme(
+                    layout,
+                    themeController.darkTheme,
+                  );
+                  return ScrollConfiguration(
+                    behavior: const AppScrollBehavior(),
+                    child: Theme(
                   data: AppFonts.localize(activeTheme, loc.locale.languageCode),
                   child: AnnotatedRegion<SystemUiOverlayStyle>(
                     value: const SystemUiOverlayStyle(
@@ -320,7 +331,9 @@ class MyApp extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
+                  ),
+                  );
+                }),
               ),
             );
           },

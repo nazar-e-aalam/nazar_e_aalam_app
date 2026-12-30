@@ -105,7 +105,6 @@ class BookmarkTab extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              // arabic ayah ==>
                               Obx(
                                 () => Align(
                                   alignment: Alignment.centerRight,
@@ -130,7 +129,6 @@ class BookmarkTab extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
 
-                              // translation aysh ==>
                               Obx(
                                 () => Align(
                                   alignment: Alignment.centerLeft,
@@ -151,7 +149,6 @@ class BookmarkTab extends StatelessWidget {
                               const SizedBox(height: 15),
                               const Divider(),
 
-                              // sura info ===>
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,

@@ -78,7 +78,6 @@ class _CustomDropDownState extends State<CustomDropDown> {
           height: widget.title != null ? Dimensions.PADDING_SIZE_SMALL : 0,
         ),
 
-        // Text Field Section
         SizedBox(
           height: widget.height ?? 50,
           child: ButtonTheme(

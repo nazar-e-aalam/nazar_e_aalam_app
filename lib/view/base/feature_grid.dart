@@ -1,9 +1,12 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import 'feature_availability.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'package:nazar_e_alam/view/base/feature_items.dart';
 
 /// Flat grid of feature cards — no sections, no Worship/Tools/More headers.
@@ -44,7 +47,13 @@ class FeatureGrid extends StatelessWidget {
               mainAxisExtent: _cardHeight,
             ),
             children: [
-              for (final item in items) FeatureCard(item: item, modern: modern),
+              for (var i = 0; i < items.length; i++)
+                Reveal(
+                  index: i ~/ 3,
+                  child: ScrollReveal(
+                    child: FeatureCard(item: items[i], modern: modern),
+                  ),
+                ),
             ],
           ),
           SizedBox(height: bottomPadding),
@@ -74,56 +83,17 @@ class FeatureCard extends StatelessWidget {
             Positioned.fill(
               child: Opacity(
                 opacity: blocked ? 0.58 : 1,
-                child: ColorFiltered(
-                  colorFilter: ColorFilter.matrix(
-                    blocked
-                        ? const <double>[
-                            .2126,
-                            .7152,
-                            .0722,
-                            0,
-                            0,
-                            .2126,
-                            .7152,
-                            .0722,
-                            0,
-                            0,
-                            .2126,
-                            .7152,
-                            .0722,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                          ]
-                        : const <double>[
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                          ],
-                  ),
-                  child: _card(context, availability),
-                ),
+                // A colour filter needs its own offscreen layer, so it is
+                // only added for blocked cards.
+                child: blocked
+                    ? ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Colors.grey,
+                          BlendMode.saturation,
+                        ),
+                        child: _card(context, availability),
+                      )
+                    : _card(context, availability),
               ),
             ),
             if (state != FeatureAvailability.available)
@@ -158,7 +128,7 @@ class FeatureCard extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final primary = theme.primaryColor;
-    final radius = BorderRadius.circular(modern ? 22 : 18);
+    final radius = ModernStyle.borderRadius;
 
     final border = dark ? const Color(0xFF3A2E24) : const Color(0xFFF0E4D3);
 

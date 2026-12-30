@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/controller/internet_check_controller.dart';
+import 'package:nazar_e_alam/theme/app_motion.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/images.dart';
 import 'package:nazar_e_alam/util/styles.dart';
@@ -79,7 +80,29 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
 
       return Scaffold(
         extendBody: isModern,
-        body: pages[_selectedPageIndex],
+        body: AnimatedSwitcher(
+          duration: AppMotion.base,
+          switchInCurve: AppMotion.standard,
+          switchOutCurve: Curves.easeIn,
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.expand,
+            children: [...previous, if (current != null) current],
+          ),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.018),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(
+            key: ValueKey<int>(_selectedPageIndex),
+            child: pages[_selectedPageIndex],
+          ),
+        ),
         bottomNavigationBar: isModern
             ? _buildModernNavBar(context)
             : _buildClassicNavBar(context),
@@ -292,8 +315,9 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
         ? primary
         : inactive;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Pressable(
+      haptic: true,
+      pressedScale: 0.92,
       onTap: () => _selectPage(index),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -367,7 +391,9 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
     required bool glow,
     required Color primary,
   }) {
-    return GestureDetector(
+    return Pressable(
+      haptic: true,
+      pressedScale: 0.93,
       onTap: () => _selectPage(2),
       child: AnimatedScale(
         duration: const Duration(milliseconds: 300),
@@ -394,9 +420,8 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(
-                    0xFFF26B21,
-                  ).withOpacity(glow ? 0.50 : 0.30),
+                  color: const Color(0xFFF26B21)
+                      .withOpacity(glow ? 0.50 : 0.30),
                   blurRadius: glow ? 24 : 12,
                   offset: const Offset(0, 6),
                 ),
@@ -406,7 +431,6 @@ class _BottomNavbarScreenState extends State<BottomNavbarScreen> {
               child: Image.asset(
                 Images.Nav_quran,
                 height: 30,
-                // color: Colors.white,
               ),
             ),
           ),

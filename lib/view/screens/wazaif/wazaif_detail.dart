@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import '../../../data/model/wazaif_data.dart';
+import '../../base/modern/modern_components.dart';
 
 class WazaifDetailScreen extends StatelessWidget {
   final Wazifa wazifa;
@@ -14,22 +15,15 @@ class WazaifDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(wazifa.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
+    return ModernScaffold(
+      title: wazifa.name,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          Container(
+          ModernCard(
+ framed: true,
+            highlighted: true,
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: modern
-                  ? scheme.primaryContainer
-                  : scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(modern ? 22 : 10),
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -118,14 +112,9 @@ class _SectionCardState extends State<_SectionCard> {
     final scheme = Theme.of(context).colorScheme;
     final target = s.count;
     final canCount = s.type == 'recitation' && target != null && target > 0;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+    return ModernCard(
+ framed: true,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: widget.modern ? scheme.surfaceContainerLow : scheme.surface,
-        borderRadius: BorderRadius.circular(widget.modern ? 20 : 10),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

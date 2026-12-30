@@ -1,12 +1,12 @@
 // ignore_for_file: deprecated_member_use
 // widgets/time_selector_screen.dart
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/helper/salat_waqt_service.dart';
 
 import '../../../../controller/prayer_time_adjustment.dart';
 import '../../../../helper/translator_helper.dart';
+import '../../../../theme/app_design.dart';
 import '../../../../util/styles.dart';
 
 class TimeSelectorScreen extends StatefulWidget {
@@ -85,15 +85,13 @@ class _TimeSelectorScreenState extends State<TimeSelectorScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-        child: Center(
+      body: Center(
           child: Container(
             width: Get.width * 0.9,
             constraints: const BoxConstraints(maxWidth: 400),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              color: theme.cardColor,
+              color: AppPalette.of(context).surface,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.1),
@@ -235,7 +233,6 @@ class _TimeSelectorScreenState extends State<TimeSelectorScreen> {
                           min: 0,
                           max: 60,
                           divisions: 60,
-                          // label: _getDisplayValue(_sliderValue),
                           onChanged: (value) {
                             setState(() {
                               _sliderValue = value;
@@ -389,7 +386,6 @@ class _TimeSelectorScreenState extends State<TimeSelectorScreen> {
             ),
           ),
         ),
-      ),
     );
   }
 }

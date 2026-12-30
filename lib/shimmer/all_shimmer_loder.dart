@@ -524,13 +524,6 @@ class DonationTypeShimmer extends StatelessWidget {
                 ),
                 title: Container(height: 15, width: 20, color: Colors.white),
                 trailing: const Text("         "),
-                // title:  Text(
-                //   "Donation Type",
-                //   style: robotoMedium.copyWith(
-                //     fontSize: Dimensions.FONT_SIZE_SMALL,
-                //     color: Colors.white,
-                //   ),
-                // ) ,
               ),
             ),
           ),
@@ -745,7 +738,6 @@ class AyahTranslationShimmer extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             color: Colors.transparent,
 
-            // shadowColor:Colors.transparent,
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
@@ -753,7 +745,6 @@ class AyahTranslationShimmer extends StatelessWidget {
                   const SizedBox(
                     height: Dimensions.PADDING_SIZE_EXTRA_GRID_SMALL,
                   ),
-                  // arabic ayah ==>
                   Align(
                     alignment: Alignment.centerRight,
                     child: Container(
@@ -764,7 +755,6 @@ class AyahTranslationShimmer extends StatelessWidget {
                   ),
                   const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
 
-                  // translation aysh ===>
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Container(
@@ -882,7 +872,6 @@ class ArabicTranslationShimmer extends StatelessWidget {
               highlightColor: Colors.grey.shade100,
               child: Column(
                 children: [
-                  // ayah content and frame ==>
                   Container(
                     padding:
                         Get.find<SettingsController>().arabicFontSize.value <=
@@ -905,10 +894,8 @@ class ArabicTranslationShimmer extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: Column(
                           children: [
-                            // arabic ayah text ==>
                             SelectableText(
                               "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ (١)  ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ (٢)  ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ (٣)  مَـٰلِكِ يَوْمِ ٱلدِّينِ (٤)  إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (٥)  ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ (٦)  صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ (٧)",
-                              // textDirection: TextDirection.rtl,
                               textAlign: TextAlign.center,
                               style: Get.find<SettingsController>()
                                   .selectedArabicFont
@@ -928,7 +915,6 @@ class ArabicTranslationShimmer extends StatelessWidget {
                             // page number
                             SelectableText(
                               "$index",
-                              // textDirection: TextDirection.rtl,
                               textAlign: TextAlign.center,
                               style: robotoMedium.copyWith(
                                 color: Get.isDarkMode
@@ -1205,7 +1191,6 @@ class DhuaDetailsShimmer extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // bismillah image ===>
                 SizedBox(
                   height: 50,
                   width: double.infinity,
@@ -1219,7 +1204,6 @@ class DhuaDetailsShimmer extends StatelessWidget {
                 const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
                 const Divider(color: Colors.white),
 
-                // arabic string ===>
                 Align(
                   alignment: Alignment.topRight,
                   child: Container(
@@ -1235,7 +1219,6 @@ class DhuaDetailsShimmer extends StatelessWidget {
                 ),
                 const SizedBox(height: Dimensions.PADDING_SIZE_LARGE),
 
-                // english string ===>
                 Container(
                   height: 15,
                   width: double.infinity,
@@ -1500,27 +1483,23 @@ class AllahNameDetailsShimmer extends StatelessWidget {
               const SizedBox(height: 10),
               const Divider(color: Colors.white),
 
-              // english name ==>
               Center(
                 child: Container(height: 15, width: 200, color: Colors.white),
               ),
               const Divider(color: Colors.white),
               const SizedBox(height: 30),
 
-              // arabic name ==>
               Center(
                 child: Container(height: 25, width: 100, color: Colors.white),
               ),
               const SizedBox(height: 30),
               const Divider(color: Colors.white),
 
-              // name title ===>
               Center(
                 child: Container(height: 20, width: 200, color: Colors.white),
               ),
               const Divider(color: Colors.white),
 
-              // meaning ===>
               Text(
                 "meaning".tr,
                 textAlign: TextAlign.start,
@@ -1530,7 +1509,6 @@ class AllahNameDetailsShimmer extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // name meaning ===>
               Container(
                 height: 15,
                 width: double.infinity,
@@ -1547,7 +1525,6 @@ class AllahNameDetailsShimmer extends StatelessWidget {
 
               const Divider(color: Colors.white),
 
-              // meaning ===>
               Text(
                 "benefits".tr,
                 textAlign: TextAlign.start,
@@ -1557,7 +1534,6 @@ class AllahNameDetailsShimmer extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // name meaning ===>
               Container(
                 height: 15,
                 width: double.infinity,

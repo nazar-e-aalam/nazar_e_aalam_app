@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
-import 'package:nazar_e_alam/util/styles.dart';
 import 'package:nazar_e_alam/view/screens/settings/widgets/home_layout_option_card.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 /// Settings → Appearance → Home Screen Layout section.
 class HomeLayoutDWWidget extends StatelessWidget {
@@ -13,41 +13,9 @@ class HomeLayoutDWWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      minVerticalPadding: 0,
-      contentPadding: const EdgeInsets.all(5),
-      title: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: ExpansionTile(
-          collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-          shape: const RoundedRectangleBorder(side: BorderSide.none),
-          expansionAnimationStyle: const AnimationStyle(
-            duration: Duration(milliseconds: 500),
-          ),
-          clipBehavior: Clip.antiAlias,
-          title: Row(
-            children: [
-              Icon(
-                Icons.dashboard_customize_outlined,
-                size: 25,
-                color: Theme.of(context).primaryColor,
-              ),
-              const SizedBox(width: Dimensions.PADDING_SIZE_DEFAULT),
-              Expanded(
-                child: Text(
-                  "home_screen_layout_settings".tr,
-                  style: robotoMedium.copyWith(
-                    fontSize: Dimensions.FONT_SIZE_LARGE,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  softWrap: true,
-                ),
-              ),
-            ],
-          ),
+    return ModernExpandCard(
+      icon: Icons.dashboard_customize_outlined,
+          title: 'home_screen_layout_settings'.tr,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -84,8 +52,6 @@ class HomeLayoutDWWidget extends StatelessWidget {
               }),
             ),
           ],
-        ),
-      ),
-    );
+        );
   }
 }

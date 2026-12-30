@@ -6,27 +6,13 @@ import 'dart:ui' as ui;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// import 'package:get/get.dart';
+import 'package:nazar_e_alam/data/remote_fx/remote_fx_layer.dart';
 
-// import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
-// import 'package:nazar_e_alam/controller/splash_controller.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/images.dart';
 import 'package:nazar_e_alam/util/styles.dart';
 import 'package:nazar_e_alam/theme/light_theme.dart';
-
-// import 'dart:math' as math;
-// import 'dart:ui' as ui;
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:flutter/scheduler.dart';
-
-// import 'package:nazar_e_alam/util/app_constants.dart';
-// import 'package:nazar_e_alam/util/dimensions.dart';
-// import 'package:nazar_e_alam/util/images.dart';
-// import 'package:nazar_e_alam/util/styles.dart';
 
 class SplashScreen extends StatefulWidget {
   final VoidCallback? onCompleted;
@@ -139,7 +125,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return RemoteFxLayer(
+      placement: 'splash',
+      child: Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
@@ -196,6 +184,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         ),
       ),
+    ),
     );
   }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../controller/namaz_controller.dart';
 import '../../../../data/model/response/namaz_model.dart';
+import '../../../../theme/app_design.dart';
+import '../../../base/modern/modern_components.dart';
 import 'namaz_labels.dart';
 
 class NamazSectionRenderer extends StatelessWidget {
@@ -112,6 +114,8 @@ class NamazSectionRenderer extends StatelessWidget {
       if (refs.isNotEmpty)
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
+          shape: const Border(),
+          collapsedShape: const Border(),
           title: Text(nl('references', lang)),
           children: [
             for (final ref in refs)
@@ -132,23 +136,27 @@ class NamazSectionRenderer extends StatelessWidget {
           ],
         ),
     ];
+    final p = AppPalette.of(context);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final child in children)
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: child),
+      ],
+    );
+    if (!caution) {
+      return ModernCard(
+ framed: true,highlighted: s.arabic.isNotEmpty, child: content);
+    }
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: caution
-            ? theme.colorScheme.errorContainer.withValues(alpha: .35)
-            : theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(modern ? 20 : 4),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: .35)),
+        color: Color.alphaBlend(p.danger.withValues(alpha: 0.08), p.surface),
+        borderRadius: ModernStyle.borderRadius,
+        border: Border.all(color: p.danger.withValues(alpha: 0.3)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final child in children)
-            Padding(padding: const EdgeInsets.only(bottom: 6), child: child),
-        ],
-      ),
+      child: Material(type: MaterialType.transparency, child: content),
     );
   });
 }

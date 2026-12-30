@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
+import 'package:nazar_e_alam/theme/app_motion.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/styles.dart';
 import 'package:nazar_e_alam/view/base/grain_overlay.dart';
@@ -33,112 +34,73 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _isClassic
-        ? _buildClassicAppBar(context)
-        : _buildModernAppBar(context);
-  }
-
-  Widget _buildClassicAppBar(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final bg = dark ? theme.cardColor : theme.primaryColor;
-    final fg = dark ? const Color(0xFFFFF4E8) : Colors.white;
-    final accent = dark ? theme.primaryColor : Colors.white;
-
-    return AppBar(
-      backgroundColor: bg,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      iconTheme: IconThemeData(color: accent),
-      title: title != null
-          ? Text(
-              title!.tr,
-              textAlign: TextAlign.center,
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.FONT_SIZE_LARGE,
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
-            )
-          : const SizedBox(),
-      centerTitle: centerTitle == null ? true : false,
-      leading: _hasBack
-          ? IconButton(
-              splashRadius: 22,
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: accent,
-              ),
-              onPressed: () => _back(context),
-            )
-          : const SizedBox(),
-      actions: actions,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-      ),
+    final classic = _isClassic;
+    final shape = BorderRadius.vertical(
+      bottom: Radius.circular(classic ? 18 : 26),
     );
-  }
-
-  // ───────────── Modern: clean glass bar, no bubbles, no ugly circles ─────────────
-  Widget _buildModernAppBar(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final text = title?.tr ?? '';
+    final twoLines = text.contains('\n');
 
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,
+      iconTheme: const IconThemeData(color: Colors.white),
+      actionsIconTheme: const IconThemeData(color: Colors.white),
       flexibleSpace: ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-        child: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: dark
-                      ? [const Color(0xFF1A1A1A), const Color(0xFF2A1A12)]
-                      : [const Color(0xFFF26B21), const Color(0xFFF58220)],
+        borderRadius: shape,
+        child: RepaintBoundary(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: dark
+                        ? const [Color(0xFF231A14), Color(0xFF33200F)]
+                        : classic
+                        ? const [Color(0xFFF26B21), Color(0xFFE8621A)]
+                        : const [Color(0xFFF26B21), Color(0xFFF58A20)],
+                  ),
                 ),
               ),
-            ),
-            const Positioned.fill(
-              child: IgnorePointer(child: GrainOverlay(animate: false)),
-            ),
-          ],
+              if (!classic)
+                const IgnorePointer(child: GrainOverlay(animate: false)),
+            ],
+          ),
         ),
       ),
-      title: title != null
-          ? Text(
-              title!.tr,
-              textAlign: TextAlign.center,
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.FONT_SIZE_LARGE,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-                color: Colors.white,
-              ),
-            )
-          : const SizedBox(),
+      title: Text(
+        text,
+        maxLines: twoLines ? 2 : 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: robotoMedium.copyWith(
+          fontSize: twoLines ? 13.5 : Dimensions.FONT_SIZE_LARGE,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.2,
+          color: Colors.white,
+        ),
+      ),
       centerTitle: centerTitle == null ? true : false,
+      automaticallyImplyLeading: false,
       leading: _hasBack
           ? Center(
-              child: GestureDetector(
+              child: Pressable(
+                haptic: true,
+                pressedScale: 0.9,
                 onTap: () => _back(context),
                 child: Container(
-                  margin: const EdgeInsets.only(left: 12),
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.white.withValues(alpha: 0.18),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.35),
-                    ),
                   ),
                   child: const Icon(
                     Icons.arrow_back_ios_new_rounded,
@@ -148,15 +110,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             )
-          : const SizedBox(),
-      actions: actions
-          ?.map(
-            (a) => Padding(padding: const EdgeInsets.only(right: 6), child: a),
-          )
-          .toList(),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
+          : null,
+      actions: actions,
+      shape: RoundedRectangleBorder(borderRadius: shape),
     );
   }
 

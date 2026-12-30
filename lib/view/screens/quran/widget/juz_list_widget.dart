@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:nazar_e_alam/data/model/quran_reading_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -122,7 +123,7 @@ class _JuzListWidgetState extends State<JuzListWidget>
                     ),
 
                     child: Text(
-                      ' ${juz.juzTranslateName}: ${juz.juzNumber}',
+                      ' $paraWord ${juz.juzNumber}',
 
                       style: robotoMedium.copyWith(
                         fontSize: Dimensions.FONT_SIZE_EXTRA_LARGE,

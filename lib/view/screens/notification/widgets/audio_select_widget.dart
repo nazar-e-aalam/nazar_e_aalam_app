@@ -2,84 +2,57 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:nazar_e_alam/controller/noti_sound_controller.dart';
 import 'package:nazar_e_alam/helper/salat_waqt_service.dart';
-import 'package:nazar_e_alam/util/dimensions.dart';
-import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
-class NotificationSoundSelector extends StatefulWidget {
+class NotificationSoundSelector extends StatelessWidget {
   const NotificationSoundSelector({super.key});
-
-  @override
-  State<NotificationSoundSelector> createState() =>
-      _NotificationSoundSelectorState();
-}
-
-class _NotificationSoundSelectorState extends State<NotificationSoundSelector> {
-  @override
-  void dispose() {
-    super.dispose();
-    AudioPlayer().dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     Get.put(NotiSoundController());
     return GetBuilder<NotiSoundController>(
-      builder: (notiController) {
+      builder: (controller) => Obx(() {
+        final p = AppPalette.of(context);
+        final selected = controller.selectedSound.value;
         return Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: Dimensions.PADDING_SIZE_DEFAULT),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.FONT_SIZE_DEFAULT,
-              ),
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
               child: Text(
-                "choose_sound_for_notification".tr,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.FONT_SIZE_LARGE,
+                'choose_sound_for_notification'.tr,
+                style: AppType.title(p),
+              ),
+            ),
+            for (final sound in controller.sounds)
+              ModernCard(
+                highlighted: sound['path'] == selected,
+                padding: const EdgeInsets.all(14),
+                onTap: () {
+                  controller.selectSound(sound['path']);
+                  SalatWaqtService.initializeSalatWaqt();
+                },
+                child: Row(
+                  children: [
+                    Icon(
+                      sound['path'] == selected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded,
+                      color: p.accent,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(sound['name']!, style: AppType.body(p)),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(notiController.sounds.length, (index) {
-                return Obx(
-                  () => Card(
-                    clipBehavior: Clip.antiAlias,
-                    color: Theme.of(context).cardColor,
-                    shadowColor: Get.isDarkMode
-                        ? Colors.grey[800]!
-                        : Colors.grey[200]!,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        Dimensions.RADIUS_DEFAULT,
-                      ),
-                    ),
-                    child: RadioListTile(
-                      title: Text(
-                        notiController.sounds[index]['name']!,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_LARGE,
-                        ),
-                      ),
-                      value: notiController.sounds[index]['path'],
-                      groupValue: notiController.selectedSound.value,
-                      onChanged: (value) {
-                        notiController.selectSound(value);
-                        SalatWaqtService.initializeSalatWaqt();
-                      },
-                    ),
-                  ),
-                );
-              }),
-            ),
           ],
         );
-      },
+      }),
     );
   }
 }

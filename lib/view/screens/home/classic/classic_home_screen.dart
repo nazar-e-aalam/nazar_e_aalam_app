@@ -1,26 +1,26 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:nazar_e_alam/data/remote_fx/remote_fx_layer.dart';
 import 'package:get/get.dart';
-import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
 import 'package:nazar_e_alam/view/base/prayer_availability_panel.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
-import 'package:nazar_e_alam/controller/theme_controller.dart';
 import 'package:nazar_e_alam/helper/date_converter.dart';
 import 'package:nazar_e_alam/helper/time_adjustment_helper.dart';
 import 'package:nazar_e_alam/helper/translator_helper.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
 import 'package:nazar_e_alam/util/images.dart';
-import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/view/base/extra_times_card.dart';
 import 'package:nazar_e_alam/view/base/feature_grid.dart';
+import 'package:nazar_e_alam/view/screens/home/modern/widget/modern_quran_milestone_card.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
+import 'package:nazar_e_alam/view/screens/home/modern/widget/modern_greeting_header.dart';
 import 'package:nazar_e_alam/view/screens/home/classic/widget/bannder_widget.dart';
 import 'package:nazar_e_alam/view/screens/home/classic/widget/today_prayer_list_item.dart';
 
-/// Classic home: saffron app bar with location, banner, today's prayer
-/// grid, then every feature as grouped cards. Presentational only; data
+/// Classic home: shared greeting header, banner, today's prayer grid, then
+/// every feature. Presentational only; data
 /// loading is done once by HomeScreen.
 ///
 /// Vertical rhythm: 12 under the app bar, 16 between sections,
@@ -36,80 +36,16 @@ class ClassicHomeScreen extends StatelessWidget {
       builder: (settingsController) {
         return GetBuilder<PrayerTimeController>(
           builder: (prayerTimeController) {
-            // final mosqueData = settingsController.mosqueSettingsApiData?.data;
-            final isLoading = _isLoadingState(prayerTimeController);
             return Scaffold(
-              appBar: _buildAppBar(context, prayerTimeController),
-              body: SafeArea(
-                top: false,
-                child: isLoading
-                    ? const DashbordShimmerScreen(modern: false)
-                    : _buildBody(context, prayerTimeController),
+              extendBodyBehindAppBar: true,
+              body: RemoteFxLayer(
+                placement: 'home',
+                child: _buildBody(context, prayerTimeController),
               ),
             );
           },
         );
       },
-    );
-  }
-
-  bool _isLoadingState(PrayerTimeController prayerTimeController) {
-    return prayerTimeController.isprayerTimeLoading.value;
-  }
-
-  // ───────────── App bar ─────────────
-
-  PreferredSizeWidget _buildAppBar(
-    BuildContext context,
-    PrayerTimeController prayerTimeController,
-  ) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final fg = dark ? const Color(0xFFFFF4E8) : Colors.white;
-    final accent = dark ? theme.primaryColor : Colors.white;
-
-    return AppBar(
-      backgroundColor: dark ? theme.cardColor : theme.primaryColor,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: false,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
-      ),
-      title: Row(
-        children: [
-          const Icon(Icons.location_on_rounded, size: 19, color: Colors.white),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              prayerTimeController.isManualPrayerTime.value &&
-                      prayerTimeController.saveLocalStoreCity?.isNotEmpty ==
-                          true
-                  ? prayerTimeController.saveLocalStoreCity!
-                  : prayerTimeController.currentAddressFull.value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.FONT_SIZE_DEFAULT,
-                fontWeight: FontWeight.w600,
-                color: fg,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'light_or_dark_mode'.tr,
-          icon: SvgPicture.asset(
-            dark ? Images.Icon_day_mode : Images.Icon_dark_mode,
-            height: 25,
-            colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
-          ),
-          onPressed: () => Get.find<ThemeController>().toggleTheme(),
-        ),
-      ],
     );
   }
 
@@ -122,21 +58,41 @@ class ClassicHomeScreen extends StatelessWidget {
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Breathing room under the rounded app bar.
-          const SizedBox(height: 12),
-          PrayerAvailabilityPanel(
-            child: Column(
-              children: [
-                const BannerWidget(),
-                const SizedBox(height: 8),
-                _buildPrayerTimesSection(),
-              ],
+          const ModernGreetingHeader(),
+          const SizedBox(height: 16),
+          Reveal(
+            index: 1,
+            child: PrayerAvailabilityPanel(
+              child: Column(
+                children: [
+                  const BannerWidget(),
+                  const SizedBox(height: 12),
+                  _buildPrayerTimesSection(),
+                  const SizedBox(height: 12),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Dimensions.PADDING_SIZE_DEFAULT,
+                    ),
+                    child: ExtraTimesCard(),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          const FeatureGrid(modern: false, bottomPadding: 24),
+          const SizedBox(height: 12),
+          const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: Dimensions.PADDING_SIZE_DEFAULT,
+            ),
+            child: ModernQuranMilestoneCard(),
+          ),
+          const SizedBox(height: 12),
+          FeatureGrid(
+            modern: false,
+            bottomPadding: 24 + MediaQuery.paddingOf(context).bottom,
+          ),
         ],
       ),
     );
@@ -155,8 +111,6 @@ class ClassicHomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // _buildPrayerTimesHeader(controller),
-              // const SizedBox(height: 12),
               _buildPrayerTimesGrid(prayerData, is24HourFormat),
             ],
           ),
@@ -165,38 +119,7 @@ class ClassicHomeScreen extends StatelessWidget {
     );
   }
 
-  // Widget _buildPrayerTimesHeader(PrayerTimeController controller) {
-  //   return Obx(
-  //     () => Row(
-  //       children: [
-  //         Container(
-  //           width: 4,
-  //           height: 18,
-  //           decoration: BoxDecoration(
-  //             color: Theme.of(Get.context!).primaryColor,
-  //             borderRadius: BorderRadius.circular(4),
-  //           ),
-  //         ),
-  //         const SizedBox(width: 8),
-  //         Expanded(
-  //           child: Text(
-  //             "${"todays_Prayer_Time_in".tr} ${controller.saveAddress.value.isNotEmpty ? controller.saveAddress.value : controller.currentAddressFull.value}",
-  //             style: robotoBold.copyWith(
-  //               fontSize: Dimensions.FONT_SIZE_LARGE,
-  //               color: Theme.of(Get.context!).textTheme.bodyMedium?.color,
-  //             ),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildPrayerTimesGrid(dynamic prayerData, bool is24HourFormat) {
-    // final showRamadan = false;
-
-    // String ramadanTime(String? t) =>
-    //     (t == null || t == "0:00" || t == "00:00") ? "0.00" : t;
 
     return Column(
       children: [
@@ -250,25 +173,6 @@ class ClassicHomeScreen extends StatelessWidget {
             is24HourFormat: is24HourFormat,
           ),
         ),
-        // if (showRamadan) ...[
-        //   const SizedBox(height: _rowGap),
-        //   _buildPrayerRow(
-        //     leftPrayer: _buildPrayerCard(
-        //       icon: Images.sehri,
-        //       name: 'Sehri'.tr,
-        //       prayerKey: 'sehri',
-        //       time: ramadanTime(prayerData?.sehriEnd),
-        //       is24HourFormat: is24HourFormat,
-        //     ),
-        //     rightPrayer: _buildPrayerCard(
-        //       icon: Images.ifter,
-        //       name: 'Iftar'.tr,
-        //       prayerKey: 'iftar',
-        //       time: ramadanTime(prayerData?.iftarStart),
-        //       is24HourFormat: is24HourFormat,
-        //     ),
-        //   ),
-        // ],
       ],
     );
   }

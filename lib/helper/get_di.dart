@@ -1,24 +1,19 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'dart:convert';
-// import 'package:flutter/foundation.dart';
 
-// import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:nazar_e_alam/controller/ai_assistant_controller.dart';
 import 'package:nazar_e_alam/controller/alphabet_controller.dart';
 import 'package:nazar_e_alam/controller/audio_player_controller.dart';
 import 'package:nazar_e_alam/controller/bookmark_controller.dart';
 import 'package:nazar_e_alam/controller/chand_controller.dart';
 import 'package:nazar_e_alam/controller/dhikr_controller.dart';
-// import 'package:nazar_e_alam/controller/donation_controller.dart';
 import 'package:nazar_e_alam/controller/dua_controller.dart';
 import 'package:nazar_e_alam/controller/hadith_controller.dart';
 import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/controller/internet_check_controller.dart';
-// import 'package:nazar_e_alam/controller/islamic_name_controller.dart';
 import 'package:nazar_e_alam/controller/localization_controller.dart';
 import 'package:nazar_e_alam/controller/nearby_mosque_controller.dart';
 import 'package:nazar_e_alam/controller/noti_sound_controller.dart';
@@ -32,14 +27,8 @@ import 'package:nazar_e_alam/controller/theme_controller.dart';
 import 'package:nazar_e_alam/controller/wallpaper_controller.dart';
 import 'package:nazar_e_alam/controller/zakat_calculator_controller.dart';
 import 'package:nazar_e_alam/data/api/api_client.dart';
-// import 'package:nazar_e_alam/data/model/response/language_model.dart';
-// import 'package:nazar_e_alam/data/repository/ai_assistant_repo.dart';
 import 'package:nazar_e_alam/data/repository/dikir_list_repo.dart';
-// import 'package:nazar_e_alam/data/repository/donation_repo.dart';
 import 'package:nazar_e_alam/data/repository/dua_list_repo.dart';
-// import 'package:nazar_e_alam/data/repository/islamic_name_repo.dart';
-// import 'package:nazar_e_alam/data/repository/quran_setting_repo.dart';
-// import 'package:nazar_e_alam/data/repository/sifatname_list_repo.dart';
 import 'package:nazar_e_alam/data/repository/splash_repo.dart';
 import 'package:nazar_e_alam/data/repository/wallpaper_repo.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
@@ -80,22 +69,9 @@ Future<Map<String, Map<String, String>>> init(
   Get.lazyPut(
     () => DhikrRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
   );
-  // Get.lazyPut(
-  //   () => QuranRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  // );
-  // Get.lazyPut(
-  //   () =>
-  //       QuranSettingsRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  //   fenix: true,
-  // );
-  // Get.lazyPut(
-  //   () => DonationRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
-  // );
   Get.lazyPut(
     () => WallpaperRepo(sharedPreferences: Get.find(), apiClient: Get.find()),
   );
-  // Get.lazyPut(() => IslamicNameRepo());
-  // Get.lazyPut(() => AiAssistantRepo(), fenix: true);
   Get.lazyPut<MubarakNamesController>(
     () => MubarakNamesController(repository: MubarakNamesRepository()),
     fenix: true,
@@ -110,20 +86,14 @@ Future<Map<String, Map<String, String>>> init(
   );
   Get.lazyPut(() => DhikrController(dhikrRepo: Get.find()));
   Get.lazyPut(() => DuaController(duaRepo: Get.find()));
-  // Get.lazyPut(() => DonationController(donationRepo: Get.find()));
   Get.lazyPut(() => QuranController());
   Get.lazyPut(() => PrayerTimeController(apiClient: Get.find()), fenix: true);
   Get.lazyPut(() => NotiSoundController());
   Get.lazyPut(() => AudioPlayerController(apiClient: Get.find()));
   Get.lazyPut(() => WallPaperController(wallpaperRepo: Get.find()));
-  Get.lazyPut(() => AlphabetController());
+  Get.lazyPut(() => AlphabetController(), fenix: true);
   Get.lazyPut(() => PrayerTimeAdjustmentController(), fenix: true);
   Get.lazyPut(() => InternetController(), fenix: true);
-  // Get.lazyPut(() => IslamicNameController());
-  // Get.lazyPut(
-  //   () => AiAssistantController(assistantRepo: Get.find()),
-  //   fenix: true,
-  // );
   Get.lazyPut(
     () => HomeLayoutController(sharedPreferences: Get.find()),
     fenix: true,
@@ -203,10 +173,8 @@ Future<Map<String, String>> loadLanguage(String languageCode) async {
 /// Loads the active language first (fast), then silently loads the rest
 /// in the background so language switching works later.
 Future<Map<String, Map<String, String>>> loadLanguagesFast() async {
-  // 1. Get the current active language (e.g., 'en_US')
   final activeLanguages = await loadActiveLanguage();
 
-  // 2. Start loading ALL languages in the background (don't await!)
   Future.microtask(() async {
     final allLanguages = await loadLanguages();
     if (Get.isRegistered<LocalizationController>()) {

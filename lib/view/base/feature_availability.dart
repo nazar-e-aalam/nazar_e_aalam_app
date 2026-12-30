@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/internet_check_controller.dart';
-import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/data/api/api_client.dart';
 import 'package:nazar_e_alam/data/cache/api_cache_service.dart';
 import 'package:nazar_e_alam/view/base/custom_snackbar.dart';
@@ -85,11 +84,6 @@ class FeatureAvailabilityController extends GetxController {
           (s) => s != FeatureAvailability.blocked,
           orElse: () => FeatureAvailability.blocked,
         );
-      case 'chand':
-        final city = Get.find<PrayerTimeController>().currentAddress.value
-            .trim()
-            .toLowerCase();
-        return inspect('hijri/now', {'city': city});
       case 'audio_quran':
       case 'wallpapers_key':
       case 'hadith':

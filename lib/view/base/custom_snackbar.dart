@@ -1,5 +1,4 @@
 // ignore_for_file: deprecated_member_use
-import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/material.dart';
@@ -41,9 +40,7 @@ void showCustomSnackBar(
     overlayBlur: 0.0,
     messageText: ClipRRect(
       borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
+      child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
             color: fill,
@@ -101,7 +98,6 @@ void showCustomSnackBar(
             ],
           ),
         ),
-      ),
     ),
   );
 }

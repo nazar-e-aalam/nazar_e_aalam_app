@@ -1,15 +1,10 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:nazar_e_alam/controller/dua_controller.dart';
-import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/data/model/response/local_dua_model.dart';
-import 'package:nazar_e_alam/util/images.dart';
-import 'package:nazar_e_alam/util/styles.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
-import '../../../../util/dimensions.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_local_entry.dart';
 
 class LocalDuasViewScreen extends StatelessWidget {
   final bool appBackButton;
@@ -22,79 +17,41 @@ class LocalDuasViewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<DuaController>(
-      builder: (duaDetailsController) {
-        return Scaffold(
-          // Appbar start ===>
-          appBar: CustomAppBar(
-            title: "",
-            isBackButtonExist: appBackButton == true ? true : false,
-          ),
-
-          body: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.PADDING_SIZE_DEFAULT,
-              vertical: Dimensions.FONT_SIZE_SMALL,
+    final style = userArabicStyle(context);
+    return ModernScaffold(
+      title: dua.englishName,
+      back: appBackButton,
+      body: Builder(
+        builder: (context) => ListView(
+          padding: ModernStyle.page(context),
+          children: [
+            const Reveal(child: ModernBismillah()),
+            Reveal(
+              index: 1,
+              child: ModernTextBlock(
+                label: 'arabic'.tr,
+                text: dua.arabicDescription.isEmpty
+                    ? '--'
+                    : dua.arabicDescription,
+                arabic: true,
+                copy: dua.arabicDescription.isNotEmpty,
+                fontSize: style.fontSize,
+                fontFamily: style.fontFamily,
+              ),
             ),
-            child: ListView(
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // bismillah image ===>
-                    SizedBox(
-                      height: 50,
-                      width: double.infinity,
-                      child: SvgPicture.asset(
-                        Images.Bismillah,
-                        height: 50,
-                        fit: BoxFit.fitHeight,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.PADDING_SIZE_SMALL),
-                    const Divider(),
-
-                    // arabic string ===>
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        dua.arabicDescription == ""
-                            ? "--"
-                            : dua.arabicDescription,
-                        textAlign: TextAlign.right,
-                        style: Get.find<SettingsController>().selectedArabicFont
-                            .copyWith(
-                              fontSize: Get.find<SettingsController>()
-                                  .arabicFontSize
-                                  .value,
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyLarge!.color,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.PADDING_SIZE_LARGE),
-
-                    // english string ===>
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        dua.englishDescription,
-                        textAlign: TextAlign.justify,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT,
-                          color: Theme.of(context).textTheme.bodyLarge!.color,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+            Reveal(
+              index: 2,
+              child: ModernTextBlock(
+                label: 'english'.tr,
+                text: dua.englishDescription.isEmpty
+                    ? '--'
+                    : dua.englishDescription,
+                copy: true,
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }

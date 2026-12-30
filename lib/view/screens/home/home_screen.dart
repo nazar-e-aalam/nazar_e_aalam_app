@@ -6,7 +6,9 @@ import 'package:nazar_e_alam/controller/home_layout_controller.dart';
 import 'package:nazar_e_alam/controller/internet_check_controller.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/prayer_time_adjustment.dart';
-// import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
+import 'package:nazar_e_alam/controller/alphabet_controller.dart';
+import 'package:nazar_e_alam/controller/chand_controller.dart';
+import 'package:nazar_e_alam/controller/quran_milestone_controller.dart';
 import 'package:nazar_e_alam/helper/salat_waqt_service.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
 import 'package:nazar_e_alam/view/screens/home/classic/classic_home_screen.dart';
@@ -19,16 +21,44 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  Worker? _online;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _online = ever<bool>(Get.find<InternetController>().hasInternet, (online) {
+      if (online) _refreshPlace();
+    });
     _loadInitialData();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _online?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    Get.find<QuranMilestoneController>().refreshDay();
+    _refreshPlace();
+  }
+
+  /// Retries when the location was missing or only approximate, for example
+  /// after the reader turned location or the internet on.
+  Future<void> _refreshPlace() async {
+    final prayer = Get.find<PrayerTimeController>();
+    if (!prayer.isApproximate.value && prayer.prayerTimeModel != null) return;
+    await _fetchPrayerTimes(prayer);
+    await Get.find<ChandController>().fetchChandData();
   }
 
   void _loadInitialData() {
     Get.find<InternetController>().checkConnection();
-    // Get.find<SettingsController>().fetchMosqueSettingsData();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       debugPrint('Calling Prayer Time Controller');
@@ -41,8 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
       // 2. Load settings
       debugPrint('Loading local settings');
       prayerTimeController.loadSwitchValue();
-      // prayerTimeController.loadPrayerTimeSettings();
-      // Get.find<SettingsController>().fetchMosqueSettingsData();
 
       // 3. Fetch prayer time
       debugPrint('Fetching prayer time');
@@ -50,7 +78,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // 4. Init adjustment
       Get.find<PrayerTimeAdjustmentController>().init();
-      SalatWaqtService.initializeSalatWaqt();
+      await SalatWaqtService.initializeSalatWaqt();
+
+      // Adhan setup clears notifications, so ours are scheduled after it.
+      final quranGoal = Get.find<QuranMilestoneController>();
+      quranGoal.refreshDay();
+      await quranGoal.syncReminders();
+
+      // The Hijri date needs the city, which is known by now.
+      await Get.find<ChandController>().fetchChandData();
+
+      // Warm up speech so the alphabet screen answers on the first tap.
+      Get.find<AlphabetController>();
     });
   }
 

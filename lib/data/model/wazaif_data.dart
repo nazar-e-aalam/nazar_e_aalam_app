@@ -1,6 +1,6 @@
+import 'package:nazar_e_alam/view/base/modern/page_language.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 
 class WazaifData {
   static const assetPath = 'assets/quran/wazaif.json';
@@ -15,12 +15,7 @@ class WazaifData {
     return result;
   }
 
-  static String get language {
-    final code = Get.locale?.languageCode.toLowerCase() ?? 'en';
-    return const {'en', 'hi', 'gu', 'ur', 'ar', 'sw'}.contains(code)
-        ? code
-        : 'en';
-  }
+  static String get language => PageLanguage.of('wazaif');
 
   static String localized(Map<String, dynamic> values) {
     final current = values[language]?.toString() ?? '';

@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import '../util/app_fonts.dart';
 
-// NOTE: variable name assumed to be `modernLight`. Rename if yours differs.
 ThemeData modernLight = ThemeData(
   useMaterial3: false,
   fontFamily: AppFonts.english,
@@ -48,7 +47,6 @@ class AppColorModern {
   static const Color accentGreen = Color(0xFFF58220);
   static const Color chipGreenBackground = Color(0xFFFFE9D9);
 
-  // Text
   static const Color textPrimary = Color(0xFF1A1A1A);
   static const Color textSecondary = Color(0xFF6B5E52);
   static const Color textOnGreen = Colors.white;
@@ -70,7 +68,6 @@ class AppColorModern {
   static const Color progressTrack = Color(0xFFF1E6D8);
   static const Color iconChipBackground = Color(0xFFFFF0E2);
 
-  // Glass (new)
   static const Color glassFill = Color(0x66FFFFFF);
   static const Color glassBorder = Color(0x99FFFFFF);
 

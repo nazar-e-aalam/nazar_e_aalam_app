@@ -1,9 +1,10 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../util/dimensions.dart';
-import '../../../util/styles.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/screens/zakat/result_field.dart';
 
+/// A labelled amount input of the zakat calculator.
 class ItemField extends StatelessWidget {
   final String fieldName;
   final TextEditingController controllerValue;
@@ -13,48 +14,19 @@ class ItemField extends StatelessWidget {
     required this.controllerValue,
     super.key,
   });
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            fieldName,
-            style: robotoMedium.copyWith(
-              fontSize: Dimensions.FONT_SIZE_DEFAULT,
-            ),
-          ),
-        ),
-        Expanded(
-          child: TextFormField(
-            keyboardType: TextInputType.number,
-            controller: controllerValue,
-            decoration: InputDecoration(
-              hintText: "amount".tr,
-              labelStyle: TextStyle(
-                color: Theme.of(context).primaryColor,
-                fontWeight: FontWeight.w400,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).primaryColor,
-                  width: 1,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Theme.of(context).primaryColor,
-                  width: 1,
-                ),
-              ),
-              errorBorder: const OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Color.fromARGB(255, 177, 33, 5),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
+        Text(fieldName, style: AppType.body(AppPalette.of(context))),
+        const SizedBox(height: 6),
+        TextFormField(
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textInputAction: TextInputAction.next,
+          controller: controllerValue,
+          decoration: zakatDecoration(context, hint: 'amount'.tr),
         ),
       ],
     );

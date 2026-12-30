@@ -3,7 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
+import 'package:nazar_e_alam/theme/app_motion.dart';
 import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 class ModernQuranListItem extends StatelessWidget {
   final String number;
@@ -27,7 +29,8 @@ class ModernQuranListItem extends StatelessWidget {
     final primary = theme.primaryColor;
     final settings = Get.find<SettingsController>();
 
-    return Padding(
+    return ScrollReveal(
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: theme.cardColor,
@@ -43,19 +46,7 @@ class ModernQuranListItem extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    number,
-                    style: robotoBold.copyWith(color: primary, fontSize: 15),
-                  ),
-                ),
+                ModernIconBadge(label: number, size: 44),
                 const SizedBox(width: 12),
 
                 Expanded(
@@ -111,6 +102,7 @@ class ModernQuranListItem extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -27,7 +27,14 @@ class _DeviceGateState extends State<DeviceGate> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(check());
+      if (!mounted) return;
+      unawaited(check());
+      SupportNotifications.instance.openPending();
+      FirebaseMessaging.instance.getInitialMessage().then((message) {
+        if (message != null) {
+          SupportNotifications.instance.openFromMessage(message);
+        }
+      });
     });
     messages = FirebaseMessaging.onMessage.listen((message) {
       final type = message.data['type']?.toString();
@@ -48,9 +55,7 @@ class _DeviceGateState extends State<DeviceGate> with WidgetsBindingObserver {
 
       debugPrint('FCM notification opened: $type');
 
-      if (type?.startsWith('support') == true) {
-        unawaited(SupportNotifications.instance.poll());
-      }
+      unawaited(SupportNotifications.instance.openFromMessage(message));
     });
   }
 

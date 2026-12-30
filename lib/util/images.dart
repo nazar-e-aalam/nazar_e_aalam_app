@@ -89,10 +89,8 @@ class Images {
   //============== MODERN HOME LAYOUT ICONS ==============//
   static const modern_icon_path = 'assets/icon/modern-icons/svg/';
 
-  // Line icons (monochrome, tintable)
   static const String ModernIcon_Home = '${image_path}Icon_home.svg';
 
-  // Full-color icons/illustrations (do not tint)
   static const String ModernIcon_QiblaKaaba =
       '${modern_icon_path}icon_qibla_kaaba.svg';
   static const String ModernIllustration_AdhkarScene =

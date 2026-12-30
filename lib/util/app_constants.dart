@@ -27,7 +27,6 @@ class Endpoints {
 class AppConstants {
   // Flutter SDK Version  3.44.0
   static const String APP_NAME = 'Nazar e Aalam';
-  // static const String APP_VERSION = "7.0";
 
   // main base url
   static const String API_BASE_URL = 'https://nazareaalam.dpdns.org/';

@@ -1,202 +1,84 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/controller/alphabet_controller.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_sheet.dart';
 import 'package:stts/stts.dart';
 
-import '../../../controller/alphabet_controller.dart';
-import '../../../util/dimensions.dart';
-import '../../base/loading_indicator.dart';
-
 void openAlphabetSettings(BuildContext context) {
-  showModalBottomSheet(
-    enableDrag: false,
-    isDismissible: false,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(Dimensions.RADIUS_EXTRA_LARGE),
-        topRight: Radius.circular(Dimensions.RADIUS_EXTRA_LARGE),
-      ),
-    ),
-    context: context,
-    isScrollControlled: true,
-    builder: (BuildContext context) {
-      return GetBuilder<AlphabetController>(
-        builder: (alphabetController) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.PADDING_SIZE_DEFAULT,
-              vertical: Dimensions.PADDING_SIZE_DEFAULT,
-            ),
-            child: SizedBox(
+  showModernSheet(
+    context,
+    title: 'alphabet_settings'.tr,
+    builder: (context) => GetBuilder<AlphabetController>(
+      builder: (controller) => Obx(() {
+        final p = AppPalette.of(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ModernCard(
+              padding: const EdgeInsets.all(14),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      TextButton(
-                        onPressed: null,
-                        child: Text(
-                          "",
-                          style: robotoMedium.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'alphabet_settings'.tr,
-                        textAlign: TextAlign.center,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_EXTRA_LARGE,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Get.back();
-                        },
-                        child: Text(
-                          "close".tr,
-                          style: robotoMedium.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(),
-                  Obx(() {
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('voice_key'.tr, style: robotoMedium),
-                      subtitle: Padding(
-                        padding: const EdgeInsets.only(
-                          top: Dimensions.PADDING_SIZE_DEFAULT,
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.PADDING_SIZE_SMALL,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                              Dimensions.RADIUS_SMALL,
-                            ),
-                            border: Border.all(
-                              color: Theme.of(context).primaryColor,
-                              width: 1,
+                  Text('voice_key'.tr, style: AppType.body(p)),
+                  if (controller.availableVoices.isEmpty)
+                    const ModernLoader()
+                  else
+                    DropdownButtonFormField<TtsVoice>(
+                      isExpanded: true,
+                      dropdownColor: p.surface,
+                      initialValue: controller.selectedVoice.value,
+                      items: [
+                        for (final voice in controller.availableVoices)
+                          DropdownMenuItem<TtsVoice>(
+                            value: voice,
+                            child: Text(
+                              controller.voiceDisplayNames[voice.id] ??
+                                  voice.name,
+                              style: AppType.body(p),
                             ),
                           ),
-                          child: alphabetController.availableVoices.isEmpty
-                              ? const Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(
-                                      Dimensions.PADDING_SIZE_EXTRA_SMALL,
-                                    ),
-                                    child: LoadingIndicator(),
-                                  ),
-                                )
-                              : DropdownButtonFormField<TtsVoice>(
-                                  isExpanded: true,
-                                  initialValue:
-                                      alphabetController.selectedVoice.value,
-                                  items: alphabetController.availableVoices.map(
-                                    (voice) {
-                                      return DropdownMenuItem<TtsVoice>(
-                                        value: voice,
-                                        child: Text(
-                                          alphabetController
-                                                  .voiceDisplayNames[voice
-                                                  .id] ??
-                                              voice.name,
-                                          style: robotoMedium.copyWith(
-                                            fontSize:
-                                                Dimensions.FONT_SIZE_DEFAULT,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ).toList(),
-                                  onChanged: (voice) async {
-                                    if (voice != null) {
-                                      await alphabetController.setVoice(voice);
-
-                                      await alphabetController.speak(
-                                        'السلام عليكم ورحمة الله وبركاته',
-                                      );
-                                    }
-                                  },
-                                ),
-                        ),
-                      ),
-                    );
-                  }),
-
-                  const Divider(),
-
-                  // Pitch slider
-                  Obx(
-                    () => ListTile(
-                      contentPadding: const EdgeInsets.all(0),
-                      title: Text(
-                        'pitch_key'.tr,
-                        style: robotoMedium.copyWith(),
-                      ),
-                      subtitle: Row(
-                        children: [
-                          Expanded(
-                            child: Slider(
-                              value: alphabetController.pitch.value,
-                              min: 0.0,
-                              max: 10.0,
-                              onChanged: (value) {
-                                alphabetController.setPitch(value);
-                              },
-                            ),
-                          ),
-                          Text(
-                            alphabetController.pitch.value.toStringAsFixed(1),
-                          ),
-                        ],
-                      ),
+                      ],
+                      onChanged: (voice) async {
+                        if (voice != null) {
+                          await controller.setVoice(voice);
+                          await controller.speak(
+                            'السلام عليكم ورحمة الله وبركاته',
+                          );
+                        }
+                      },
                     ),
-                  ),
-                  const Divider(),
-
-                  // Rate slider
-                  Obx(
-                    () => ListTile(
-                      contentPadding: const EdgeInsets.all(0),
-                      title: Text(
-                        'speech_rate_key'.tr,
-                        style: robotoMedium.copyWith(),
-                      ),
-                      subtitle: Row(
-                        children: [
-                          Expanded(
-                            child: Slider(
-                              min: 0.1,
-                              max: 1.0,
-                              value: alphabetController.rate.value,
-                              onChanged: (value) {
-                                alphabetController.setRate(value);
-                              },
-                            ),
-                          ),
-                          Text(
-                            alphabetController.rate.value.toStringAsFixed(2),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const Divider(),
                 ],
               ),
             ),
-          );
-        },
-      );
-    },
+            ModernCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  ModernSliderRow(
+                    label: 'pitch_key'.tr,
+                    value: controller.pitch.value,
+                    min: 0,
+                    max: 10,
+                    digits: 1,
+                    onChanged: controller.setPitch,
+                  ),
+                  ModernSliderRow(
+                    label: 'speech_rate_key'.tr,
+                    value: controller.rate.value,
+                    min: 0.1,
+                    max: 1,
+                    digits: 2,
+                    onChanged: controller.setRate,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      }),
+    ),
   );
 }

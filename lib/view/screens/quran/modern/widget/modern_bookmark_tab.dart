@@ -196,19 +196,7 @@ class _ModernBookmarkTabState extends State<ModernBookmarkTab>
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.bookmark_rounded,
-                        color: primary,
-                        size: 20,
-                      ),
-                    ),
+                    ModernIconBadge(label: surahNumber, size: 40),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Obx(

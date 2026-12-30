@@ -37,7 +37,7 @@ class GrainOverlay extends StatefulWidget {
     this.density = 0.42,
     this.opacity = 0.20,
     this.animate = true,
-    this.fps = 50,
+    this.fps = 12,
   });
 
   @override

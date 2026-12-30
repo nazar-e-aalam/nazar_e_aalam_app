@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
 import 'package:nazar_e_alam/theme/modern_light_theme.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
@@ -77,11 +78,15 @@ class _ModernHadithChaptersScreenState
                     key: ValueKey('chapter_${chapter.chapterNumber}_$index'),
                     index: index + 1,
                     title: chapter.chapterEnglish ?? "",
-                    subtitle:
-                        chapter.chapterArabic != null &&
-                            chapter.chapterArabic!.isNotEmpty
-                        ? chapter.chapterArabic
-                        : null,
+                    arabic: chapter.chapterArabic,
+                    arabicStyle: Get.find<SettingsController>()
+                        .selectedArabicFont
+                        .copyWith(
+                          fontSize: Get.find<SettingsController>()
+                              .arabicFontSize
+                              .value,
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        ),
                     accentColor: Theme.of(context).primaryColor,
                     isFirst: index == 0,
                     isLast: index == chapters.length - 1,

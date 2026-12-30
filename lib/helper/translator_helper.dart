@@ -8,7 +8,6 @@ String translateText(String text) {
       sharedPreferences.getString(AppConstants.LANGUAGE_CODE) ?? 'en';
 
   final Map<String, Map<String, String>> numeralMaps = {
-    // English (default for languages using standard Arabic numerals)
     'en': {
       '0': '0',
       '1': '1',
@@ -47,7 +46,6 @@ String translateText(String text) {
       '8': '٨',
       '9': '٩',
     },
-    // Devanagari (Hindi)
     'hi': {
       '0': '०',
       '1': '१',

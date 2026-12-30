@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:nazar_e_alam/controller/localization_controller.dart';
@@ -13,6 +12,7 @@ import 'package:nazar_e_alam/util/styles.dart';
 import 'package:nazar_e_alam/view/screens/notification/widgets/audio_select_widget.dart';
 import 'package:nazar_e_alam/view/screens/notification/widgets/salat_waqt.dart';
 import 'package:nazar_e_alam/view/screens/notification/widgets/salat_waqt_repository.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 class NofificationDWWidget extends StatefulWidget {
   const NofificationDWWidget({super.key});
@@ -56,46 +56,10 @@ class _NofificationDWWidgetState extends State<NofificationDWWidget> {
   Widget build(BuildContext context) {
     return GetBuilder<LocalizationController>(
       builder: (localizationController) {
-        return ListTile(
-          minVerticalPadding: 0,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-          title: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(5),
-            ),
-            child: ExpansionTile(
-              collapsedShape: const RoundedRectangleBorder(
-                side: BorderSide.none,
-              ),
-              shape: const RoundedRectangleBorder(side: BorderSide.none),
-              expansionAnimationStyle: const AnimationStyle(
-                duration: Duration(milliseconds: 500),
-              ),
-              clipBehavior: Clip.antiAlias,
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      SvgPicture.asset(
-                        Images.Icon_Noti_Settings,
-                        width: 25,
-                        height: 25,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                      const SizedBox(width: Dimensions.PADDING_SIZE_DEFAULT),
-                      Text(
-                        "notification_settings".tr,
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_DEFAULT,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              children: [
+        return ModernExpandCard(
+          svg: Images.Icon_Noti_Settings,
+          title: 'notification_settings'.tr,
+          children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: Dimensions.FONT_SIZE_DEFAULT,
@@ -183,8 +147,6 @@ class _NofificationDWWidgetState extends State<NofificationDWWidget> {
                 ),
                 const NotificationSoundSelector(),
               ],
-            ),
-          ),
         );
       },
     );

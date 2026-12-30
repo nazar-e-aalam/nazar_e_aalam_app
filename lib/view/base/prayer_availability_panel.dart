@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/internet_check_controller.dart';
 
@@ -18,10 +19,9 @@ class PrayerAvailabilityPanel extends StatelessWidget {
             c.prayerTimeModel?.data?.date ==
             DateFormat('yyyy-MM-dd').format(DateTime.now());
         if (valid) return child;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
+        return ModernCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
               children: [
                 if (online && loading)
                   const SizedBox(
@@ -41,7 +41,6 @@ class PrayerAvailabilityPanel extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
           ),
         );
       });

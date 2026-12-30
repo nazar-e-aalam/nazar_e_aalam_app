@@ -91,7 +91,6 @@ class PrayerTimeAdjustmentController extends GetxController {
     return _prayerAdjustments[prayerKey];
   }
 
-  // Get formatted adjustment string (e.g., "+5 min", "-10 min")
   String? getAdjustmentString(String prayerKey) {
     final minutes = _prayerAdjustments[prayerKey];
     if (minutes == null || minutes == 0) return null;

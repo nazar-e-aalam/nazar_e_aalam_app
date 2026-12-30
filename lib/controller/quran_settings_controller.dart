@@ -4,17 +4,12 @@
 import 'package:flutter/material.dart';
 import '../util/app_fonts.dart';
 import 'package:nazar_e_alam/data/model/response/haram_food_list_model.dart';
-// import 'package:nazar_e_alam/data/model/response/mosque_settings_model.dart';
 import 'package:nazar_e_alam/data/model/response/translator_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// import 'package:nazar_e_alam/controller/home_layout_controller.dart';
-// import 'package:nazar_e_alam/data/repository/quran_setting_repo.dart';
-
 class SettingsController extends GetxController implements GetxService {
-  // final QuranSettingsRepo quranSettingRepo;
   SettingsController();
   @override
   void onInit() {
@@ -281,93 +276,9 @@ class SettingsController extends GetxController implements GetxService {
   var selectedTranslatorId = ''.obs;
   TranslatorModel? translatorApiData;
 
-  // Future<void> getSuraTranslationApiData() async {
-  //   try {
-  //     isTranslateLoading(true);
-  //     update();
-
-  //     final String response = await rootBundle.loadString(
-  //       'assets/quran/translators.json',
-  //     );
-
-  //     final data = json.decode(response);
-  //     translatorApiData = TranslatorModel.fromJson(data);
-
-  //     var translationlength = translatorApiData!.data!;
-
-  //     for (var i = 0; i < translationlength.length; i++) {
-  //       Map<String, dynamic> translationData = {
-  //         'id': translationlength[i].id,
-  //         'full_name': translationlength[i].fullName,
-  //         'short_name': translationlength[i].shortName,
-  //         'language': translationlength[i].language,
-  //         'lang_code': translationlength[i].languageCode,
-  //       };
-
-  //       allTranslationNameList.add(translationData);
-
-  //       translateDropdown.value = translateDropdown.value == ''
-  //           ? "${allTranslationNameList[0]["id"]}. ${allTranslationNameList[0]["full_name"]}"
-  //           : translateDropdown.value;
-  //     }
-  //   } catch (e) {
-  //     rethrow;
-  //   } finally {
-  //     isTranslateLoading(false);
-  //     update();
-  //   }
-  // }
-
   // local variable
   RxBool isDuaListLoading = false.obs;
   HaramFoodListModel? haramFoodListApiData;
-
-  // get dua list form here
-  // Future<void> fetchHaramFoodListData({String? translatorId}) async {
-  //   try {
-  //     isDuaListLoading(true);
-
-  //     final response = await quranSettingRepo.getHaramFoodRepo();
-
-  //     if (response.statusCode == 200) {
-  //       haramFoodListApiData = HaramFoodListModel.fromJson(response.body);
-  //     }
-  //   } catch (e) {
-  //     if (kDebugMode) {
-  //       print("Error fetching data: $e");
-  //     }
-  //   } finally {
-  //     isDuaListLoading(false);
-  //     update();
-  //   }
-  // }
-
-  // // local variable
-  // RxBool isMosqueSettingsLoading = false.obs;
-  // MosqueSettingsModel? mosqueSettingsApiData;
-
-  // // get juz list form here
-  // Future<void> fetchMosqueSettingsData({String? translatorId}) async {
-  //   try {
-  //     isMosqueSettingsLoading(true);
-
-  //     final response = await quranSettingRepo.getMosqueSettingsRepo();
-  //     update();
-  //     if (response.statusCode == 200) {
-  //       mosqueSettingsApiData = MosqueSettingsModel.fromJson(response.body);
-  //       Get.find<HomeLayoutController>().applyApiValue(
-  //         mosqueSettingsApiData?.data?.homeLayout,
-  //       );
-  //     }
-  //   } catch (e) {
-  //     if (kDebugMode) {
-  //       print("Error fetching data: $e");
-  //     }
-  //   } finally {
-  //     isMosqueSettingsLoading(false);
-  //     update();
-  //   }
-  // }
 
   void loadSavedApiTranslateDropdownValue() async {
     final prefs = await SharedPreferences.getInstance();
@@ -401,5 +312,4 @@ class SettingsController extends GetxController implements GetxService {
     update();
   }
 
-  //
 }

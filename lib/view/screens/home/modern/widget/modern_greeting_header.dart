@@ -2,6 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:nazar_e_alam/controller/chand_controller.dart';
+import 'package:nazar_e_alam/controller/internet_check_controller.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
+import 'package:nazar_e_alam/helper/translator_helper.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/controller/theme_controller.dart';
 import 'package:nazar_e_alam/helper/route_helper.dart';
@@ -11,7 +15,6 @@ import 'package:nazar_e_alam/view/base/grain_overlay.dart';
 /// Modern header: deep, rich brand gradient (no pale/white corner) with a
 /// heavy static grain for a premium matte look.
 class ModernGreetingHeader extends StatelessWidget {
-  // final dynamic mosqueData;
   const ModernGreetingHeader({super.key});
 
   @override
@@ -19,8 +22,6 @@ class ModernGreetingHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final primary = theme.primaryColor;
-    final prayer = Get.find<PrayerTimeController>();
-    debugPrint('Modern Address ${prayer.currentAddressFull}');
     // Every stop is a saturated colour, so nothing reads as a white shade.
     final gradient = dark
         ? const [Color(0xFF3A2112), Color(0xFF241810), Color(0xFF16100B)]
@@ -56,7 +57,7 @@ class ModernGreetingHeader extends StatelessWidget {
                 20,
                 MediaQuery.of(context).padding.top + 14,
                 20,
-                26,
+                14,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,46 +91,8 @@ class ModernGreetingHeader extends StatelessWidget {
                       ),
                     ],
                   ),
-                  // Location
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 7,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.location_on_rounded,
-                                size: 16,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  prayer.currentAddress.value.isNotEmpty
-                                      ? prayer.currentAddressFull.value
-                                      : prayer.currentAddress.value,
-                                  // prayer.saveLocalStoreCity?.isNotEmpty
-                                  //     ? prayer.saveLocalStoreCity!
-                                  //     : prayer.currentAddressFull.value,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: robotoMedium.copyWith(
-                                    fontSize: 13,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  const SizedBox(height: 4),
+                  const _Place(),
                 ],
               ),
             ),
@@ -138,6 +101,122 @@ class ModernGreetingHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Where the times are for: the place, the Hijri date under it, and a note
+/// when the location is missing or only approximate.
+class _Place extends StatelessWidget {
+  const _Place();
+
+  static Widget _line(IconData icon, String text) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 14, color: Colors.white),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: robotoMedium.copyWith(fontSize: 13, color: Colors.white),
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final prayer = Get.find<PrayerTimeController>();
+    final internet = Get.find<InternetController>();
+    final chand = Get.find<ChandController>();
+    return Obx(() {
+      final online = internet.hasInternet.value;
+      final approximate = prayer.isApproximate.value;
+      final full = prayer.currentAddressFull.value;
+      final known = full.isNotEmpty && full != '--';
+      final loading = prayer.isprayerTimeLoading.value;
+      final date = chand.chandData.value;
+
+      final place = known
+          ? full
+          : modernText(
+              loading && online
+                  ? const [
+                      'Finding your location…',
+                      'आपकी लोकेशन खोज रहे हैं…',
+                      'તમારું લોકેશન શોધી રહ્યા છીએ…',
+                      'آپ کا مقام تلاش ہو رہا ہے…',
+                      'جارٍ تحديد موقعك…',
+                      'Inatafuta mahali ulipo…',
+                    ]
+                  : const [
+                      'Unable to get location',
+                      'लोकेशन नहीं मिल सकी',
+                      'લોકેશન મળી શક્યું નથી',
+                      'مقام معلوم نہیں ہو سکا',
+                      'تعذر تحديد الموقع',
+                      'Imeshindwa kupata mahali',
+                    ],
+            );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _line(Icons.location_on_rounded, place),
+          if (date != null) ...[
+            const SizedBox(height: 3),
+            _line(
+              Icons.nightlight_round,
+              translateText(
+                '${date.hijriDay} ${date.hijriMonthName} ${date.hijriYear}',
+              ),
+            ),
+          ],
+          if (!online) ...[
+            const SizedBox(height: 6),
+            _status(
+              Icons.wifi_off_rounded,
+              modernText(const [
+                'No internet connection',
+                'इंटरनेट कनेक्शन नहीं है',
+                'ઇન્ટરનેટ કનેક્શન નથી',
+                'انٹرنیٹ کنکشن نہیں ہے',
+                'لا يوجد اتصال بالإنترنت',
+                'Hakuna mtandao',
+              ]),
+            ),
+          ] else if (approximate || (!known && !loading)) ...[
+            const SizedBox(height: 6),
+            _status(
+              Icons.my_location_rounded,
+              modernText(const [
+                'Approximate location · Turn on location',
+                'अनुमानित लोकेशन · लोकेशन चालू करें',
+                'અંદાજિત લોકેશન · લોકેશન ચાલુ કરો',
+                'اندازاً مقام · لوکیشن آن کریں',
+                'موقع تقريبي · فعّل الموقع',
+                'Mahali pa kukadiria · Washa eneo',
+              ]),
+              onTap: prayer.turnOnLocation,
+            ),
+          ],
+        ],
+      );
+    });
+  }
+
+  Widget _status(IconData icon, String text, {VoidCallback? onTap}) => Material(
+    color: Colors.white.withValues(alpha: 0.18),
+    borderRadius: BorderRadius.circular(20),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: _line(icon, text),
+      ),
+    ),
+  );
 }
 
 class _GlassButton extends StatelessWidget {

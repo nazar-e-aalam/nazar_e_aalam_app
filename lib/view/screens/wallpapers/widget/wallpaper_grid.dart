@@ -6,6 +6,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:nazar_e_alam/controller/wallpaper_controller.dart';
 import 'package:nazar_e_alam/shimmer/all_shimmer_loder.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'package:nazar_e_alam/view/screens/wallpapers/widget/set_wallpaper_dialog.dart';
 
 class WallpaperGrid extends StatefulWidget {
@@ -54,8 +56,6 @@ class _WallpaperGridState extends State<WallpaperGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return GetBuilder<WallPaperController>(
       builder: (wallPaperController) {
         final loading = wallPaperController.isWallPaperListLoading.value;
@@ -67,99 +67,87 @@ class _WallpaperGridState extends State<WallpaperGrid> {
         }
 
         if (wallpapers == null || wallpapers.isEmpty) {
-          return Center(child: Text('no_data_found'.tr));
+          return ModernErrorState(
+            message: 'no_data_found'.tr,
+            onRetry: () =>
+                wallPaperController.wallpaperCategoryListData(refresh: true),
+          );
         }
 
+        final p = AppPalette.of(context);
+        final radius = ModernStyle.borderRadius;
+        final loadingMore = wallPaperController.isLoadingMoreWallpapers.value;
+
         return RefreshIndicator(
-          color: Theme.of(context).primaryColor,
+          color: p.accent,
           displacement: 45,
-          triggerMode: RefreshIndicatorTriggerMode.onEdge,
           onRefresh: () async {
             await wallPaperController.wallpaperCategoryListData(refresh: true);
           },
-          child: GridView.builder(
-            controller: scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(12),
-            itemCount:
-                wallpapers.length +
-                (wallPaperController.isLoadingMoreWallpapers.value ? 1 : 0),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 12,
-              childAspectRatio: 0.57,
-            ),
-            itemBuilder: (context, index) {
-              if (index >= wallpapers.length) {
-                return const Center(child: CircularProgressIndicator());
-              }
+          child: RevealScope(
+            child: CustomScrollView(
+              controller: scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.all(12),
+                  sliver: SliverGrid.builder(
+                    itemCount: wallpapers.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 220,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 0.58,
+                        ),
+                    itemBuilder: (context, index) {
+                      final wallpaper = wallpapers[index];
+                      final imageUrl = wallpaper.image ?? '';
 
-              final wallpaper = wallpapers[index];
-              final imageUrl = wallpaper.image ?? '';
-
-              return InkWell(
-                borderRadius: BorderRadius.circular(widget.modern ? 18 : 14),
-                onTap: imageUrl.isEmpty
-                    ? null
-                    : () {
-                        Get.dialog(
-                          SetWallpaperDialogWidget(imagePath: imageUrl),
-                        );
-                      },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(
-                            widget.modern ? 18 : 14,
-                          ),
-                          border: Border.all(
-                            color: theme.primaryColor.withValues(
-                              alpha: widget.modern ? 0.18 : 0.12,
+                      return Reveal(
+                        index: index,
+                        enabled: index < 8,
+                        child: Pressable(
+                          onTap: imageUrl.isEmpty
+                              ? null
+                              : () => WallpaperViewer.open(context, index),
+                          child: ClipRRect(
+                            borderRadius: radius,
+                            child: ColoredBox(
+                              color: p.surfaceAlt,
+                              child: Hero(
+                                tag: 'wallpaper_${wallpaper.id ?? index}',
+                                child: CachedNetworkImage(
+                                  imageUrl: imageUrl,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  memCacheWidth: 450,
+                                  placeholder: (_, _) => Icon(
+                                    Icons.image_outlined,
+                                    color: p.inkFaint,
+                                  ),
+                                  errorWidget: (_, _, _) => Icon(
+                                    Icons.broken_image_outlined,
+                                    color: p.inkFaint,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                        child: imageUrl.isEmpty
-                            ? const Center(
-                                child: Icon(Icons.image_not_supported_outlined),
-                              )
-                            : CachedNetworkImage(
-                                imageUrl: imageUrl,
-                                fit: BoxFit.cover,
-                                memCacheWidth: 450,
-                                placeholder: (_, _) => Center(
-                                  child: Icon(
-                                    Icons.image_outlined,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.25),
-                                  ),
-                                ),
-                                errorWidget: (_, _, _) => const Center(
-                                  child: Icon(Icons.broken_image_outlined),
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      wallpaper.name ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 72 + MediaQuery.paddingOf(context).bottom,
+                    child: loadingMore ? const ModernLoader() : null,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

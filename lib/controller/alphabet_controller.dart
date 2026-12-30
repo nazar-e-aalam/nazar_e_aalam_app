@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:stts/stts.dart';
 import 'package:get/get.dart';
@@ -45,7 +47,11 @@ class AlphabetController extends GetxController implements GetxService {
 
   final voiceDisplayNames = <String, String>{}.obs;
 
-  bool _initialized = false;
+  /// Completes as soon as speaking is possible; voices load after that.
+  final _ready = Completer<bool>();
+
+  /// The newest tap, so earlier ones waiting for start-up are dropped.
+  int _request = 0;
 
   @override
   void onInit() {
@@ -63,11 +69,15 @@ class AlphabetController extends GetxController implements GetxService {
       final savedVoiceId = prefs.getString('tts_voice');
 
       final supported = await _tts.isSupported();
-      if (!supported) return;
+      if (!supported) {
+        _ready.complete(false);
+        return;
+      }
 
       await _tts.setLanguage('ar');
       await _tts.setPitch(pitch.value);
       await _tts.setRate(rate.value);
+      _ready.complete(true);
 
       final voices = await _tts.getVoicesByLanguage('ar');
 
@@ -80,16 +90,25 @@ class AlphabetController extends GetxController implements GetxService {
       }
 
       if (voices.isNotEmpty) {
+        // A voice stored on the phone starts far sooner than a network one.
         final savedVoice = voices.firstWhereOrNull(
           (voice) => voice.id == savedVoiceId,
         );
+        final local = voices.firstWhereOrNull((voice) => !_needsNetwork(voice));
 
-        await setVoice(savedVoice ?? voices.first, save: false);
+        await setVoice(savedVoice ?? local ?? voices.first, save: false);
       }
-
-      _initialized = true;
     } catch (e) {
       debugPrint('TTS initialization error: $e');
+      if (!_ready.isCompleted) _ready.complete(false);
+    }
+  }
+
+  bool _needsNetwork(TtsVoice voice) {
+    try {
+      return (voice as dynamic).networkRequired == true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -121,7 +140,9 @@ class AlphabetController extends GetxController implements GetxService {
   }
 
   Future<void> speak(String text) async {
-    if (!_initialized || text.trim().isEmpty) return;
+    if (text.trim().isEmpty) return;
+    final request = ++_request;
+    if (!await _ready.future || request != _request) return;
 
     try {
       await _tts.stop();

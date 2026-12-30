@@ -1,15 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:nazar_e_alam/view/base/modern/page_language.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-
 import 'package:nazar_e_alam/controller/quran_settings_controller.dart';
 import 'package:nazar_e_alam/data/model/mubarak_name_model.dart';
-import 'package:nazar_e_alam/theme/modern_light_theme.dart';
-import 'package:nazar_e_alam/util/images.dart';
-import 'package:nazar_e_alam/util/styles.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_local_entry.dart';
 import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 class ModernMubarakNameDetailsScreen extends StatelessWidget {
@@ -19,89 +16,57 @@ class ModernMubarakNameDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final primary = theme.primaryColor;
-    final language = Get.locale?.languageCode ?? 'en';
+    final language = PageLanguage.of('mubarak');
     final settings = Get.find<SettingsController>();
 
-    return Scaffold(
-      backgroundColor: dark
-          ? theme.scaffoldBackgroundColor
-          : AppColorModern.scaffoldBackground,
-      appBar: CustomAppBar(title: name.name(language), isBackButtonExist: true),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ModernScaffold(
+      title: name.name(language),
+      body: Builder(
+        builder: (context) {
+          final p = AppPalette.of(context);
+          final arabic = settings.selectedArabicFont;
+          return ListView(
+            padding: ModernStyle.page(context),
             children: [
-              ModernGlassPanel(
-                color: dark
-                    ? const Color(0x0AFFFFFF)
-                    : AppColorModern.glassFill,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 26,
-                  ),
+              Reveal(
+                child: ModernCard(
+ framed: true,
+                  highlighted: true,
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: primary.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: Text(
-                          '${name.id}',
-                          style: robotoBold.copyWith(color: primary),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      SvgPicture.asset(
-                        Images.Bismillah,
-                        height: 42,
-                        colorFilter: ColorFilter.mode(primary, BlendMode.srcIn),
-                      ),
-                      const SizedBox(height: 24),
+                      ModernIconBadge(label: '${name.id}', filled: true),
+                      const SizedBox(height: 18),
+                      const ModernBismillah(),
                       Text(
                         name.arabicName,
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
-                        style: settings.selectedArabicFont.copyWith(
+                        style: arabic.copyWith(
                           fontSize: settings.arabicFontSize.value + 12,
                           height: 1.9,
-                          color: primary,
+                          color: p.accent,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 14),
                       Text(
                         name.name(language),
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppType.display(p).copyWith(fontSize: 23),
                       ),
                       if (name.name(language) != name.name('en')) ...[
                         const SizedBox(height: 8),
-                        Text(
-                          name.name('en'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium,
-                        ),
+                        Text(name.name('en'), style: AppType.muted(p)),
                       ],
                       if (name.honorific?.isNotEmpty ?? false) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         Text(
                           name.honorific!,
                           textDirection: TextDirection.rtl,
                           textAlign: TextAlign.center,
-                          style: settings.selectedArabicFont.copyWith(
+                          style: arabic.copyWith(
                             fontSize: settings.arabicFontSize.value,
+                            color: p.ink,
                           ),
                         ),
                       ],
@@ -109,85 +74,27 @@ class ModernMubarakNameDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              ModernGlassPanel(
-                color: dark
-                    ? const Color(0x0AFFFFFF)
-                    : AppColorModern.glassFill,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: primary,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'meaning'.tr,
-                            style: robotoBold.copyWith(fontSize: 19),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        name.meaning(language),
-                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.8),
-                      ),
-                    ],
-                  ),
+              Reveal(
+                index: 2,
+                child: ModernTextBlock(
+                  label: 'meaning'.tr,
+                  text: name.meaning(language),
+                  rtl: language == 'ar' || language == 'ur',
+                  copy: true,
                 ),
               ),
-
-              const SizedBox(height: 18),
-
-              ModernGlassPanel(
-                color: dark
-                    ? const Color(0x0AFFFFFF)
-                    : AppColorModern.glassFill,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 4,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: primary,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'benefits'.tr,
-                              style: robotoBold.copyWith(fontSize: 19),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        name.nameBenefits(language),
-                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.8),
-                      ),
-                    ],
-                  ),
+              Reveal(
+                index: 4,
+                child: ModernTextBlock(
+                  label: 'benefits'.tr,
+                  text: name.nameBenefits(language),
+                  rtl: language == 'ar' || language == 'ur',
+                  copy: true,
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

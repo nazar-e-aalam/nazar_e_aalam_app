@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -13,59 +15,58 @@ import '../../../../controller/alphabet_controller.dart';
 class ArabicAlphabetGrid extends StatelessWidget {
   const ArabicAlphabetGrid({super.key});
 
-  static Decoration _tileGradient() {
-    final theme = Theme.of(Get.context!);
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(Dimensions.RADIUS_DEFAULT),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: Get.isDarkMode
-            ? [theme.primaryColor, theme.primaryColor]
-            : [theme.primaryColor, theme.primaryColor],
-      ),
-    );
-  }
+  static const _columns = 4;
+  static const _rows = 6;
+  static const _gap = 7.0;
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(AlphabetController());
+    final controller = Get.find<AlphabetController>();
 
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_DEFAULT),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            const double maxTileExtent = 120;
-            final crossAxisCount = (constraints.maxWidth / maxTileExtent)
-                .clamp(2, 8)
-                .floor();
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const pad = Dimensions.PADDING_SIZE_SMALL;
+          final bottom = MediaQuery.paddingOf(context).bottom;
+          final wide =
+              (constraints.maxWidth - 2 * pad - (_columns - 1) * _gap) /
+              _columns;
+          final tall =
+              (constraints.maxHeight - bottom - 2 * pad - (_rows - 1) * _gap) /
+              _rows;
+          // All 28 letters fit unless the screen is very short.
+          final size = math.max(math.min(wide, tall), math.min(56.0, wide));
+          final width = _columns * size + (_columns - 1) * _gap;
 
-            return GridView.builder(
-              itemCount: controller.letters.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1,
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(pad, pad, pad, pad + bottom),
+            child: Center(
+              child: SizedBox(
+                width: width,
+                child: Wrap(
+                  spacing: _gap,
+                  runSpacing: _gap,
+                  children: [
+                    for (final letter in controller.letters)
+                      SizedBox.square(
+                        // A hair under, so rounding never wraps a fourth tile.
+                        dimension: size - .01,
+                        child: _ArabicTile(
+                          text: letter,
+                          size: size,
+                          onTap: () {
+                            Vibration.vibrate(duration: 50);
+                            controller.speak(letter);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              itemBuilder: (context, index) {
-                final letter = controller.letters[index];
-                return _ArabicTile(
-                  text: letter,
-                  onTap: () {
-                    Vibration.vibrate(duration: 50);
-                    controller.speak(letter);
-                  },
-                  background: _tileGradient(),
-                );
-              },
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -74,13 +75,13 @@ class ArabicAlphabetGrid extends StatelessWidget {
 class _ArabicTile extends StatefulWidget {
   const _ArabicTile({
     required this.text,
+    required this.size,
     required this.onTap,
-    required this.background,
   });
 
   final String text;
+  final double size;
   final VoidCallback onTap;
-  final Decoration background;
 
   @override
   State<_ArabicTile> createState() => _ArabicTileState();
@@ -107,7 +108,6 @@ class _ArabicTileState extends State<_ArabicTile> {
           }),
           borderRadius: BorderRadius.circular(Dimensions.RADIUS_DEFAULT),
           child: Ink(
-            // decoration: widget.background,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -120,19 +120,18 @@ class _ArabicTileState extends State<_ArabicTile> {
                     fit: BoxFit.cover,
                   ),
                 ),
-                // Text on top
                 Center(
                   child: Text(
                     widget.text,
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: robotoBlack.copyWith(
+                      fontFamily: 'AmiriQuran',
                       color: Get.isDarkMode
                           ? AppColor.cardColor
                           : Theme.of(context).textTheme.bodyLarge!.color,
-                      fontSize:
-                          Dimensions.FONT_SIZE_OVER_LARGE +
-                          Dimensions.FONT_SIZE_EXTRA_LARGE,
+                      fontSize: widget.size * .4,
+                      height: 1.2,
                     ),
                   ),
                 ),

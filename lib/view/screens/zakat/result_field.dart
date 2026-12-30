@@ -1,11 +1,38 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+
+InputDecoration zakatDecoration(
+  BuildContext context, {
+  String? label,
+  String? hint,
+}) {
+  final p = AppPalette.of(context);
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    isDense: true,
+    filled: true,
+    fillColor: p.surfaceAlt,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    enabledBorder: border(p.line),
+    focusedBorder: border(p.accent, 1.5),
+    errorBorder: border(p.danger),
+    focusedErrorBorder: border(p.danger, 1.5),
+  );
+}
 
 class ResultField extends StatelessWidget {
   final String labelText;
   final TextEditingController controllerValue;
   final bool readOnly;
+  final bool large;
   final String? Function(String?)? validator;
   final Function(String?)? onSaved;
 
@@ -14,6 +41,7 @@ class ResultField extends StatelessWidget {
     required this.controllerValue,
     super.key,
     required this.readOnly,
+    this.large = false,
     this.validator,
     this.onSaved,
   });
@@ -22,35 +50,13 @@ class ResultField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       readOnly: readOnly,
-      keyboardType: TextInputType.number,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
       controller: controllerValue,
       validator: validator,
       onSaved: onSaved,
-      decoration: InputDecoration(
-        labelText: labelText,
-        labelStyle: TextStyle(
-          color: Theme.of(context).primaryColor,
-          fontWeight: FontWeight.w400,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: Theme.of(context).primaryColor,
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: Theme.of(context).primaryColor,
-            width: 1,
-          ),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: Theme.of(context).colorScheme.error,
-            width: 1,
-          ),
-        ),
-      ),
+      maxLines: large ? null : 1,
+      style: large ? AppType.title(AppPalette.of(context)) : null,
+      decoration: zakatDecoration(context, label: labelText),
     );
   }
 }

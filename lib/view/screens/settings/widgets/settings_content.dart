@@ -1,9 +1,9 @@
 import 'dart:convert';
-// ignore: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:nazar_e_alam/view/base/custom_app_bar.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 import 'settings_actions.dart';
 
 class SettingsContent extends StatefulWidget {
@@ -83,20 +83,10 @@ class _SettingsContentState extends State<SettingsContent> {
       textAlign: TextAlign.start,
       style: t.textTheme.bodyLarge?.copyWith(height: 1.75),
     );
-    Widget panel(Widget child, {bool featured = false}) => Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: widget.modern ? 0 : 1,
-      color: featured ? accent.withValues(alpha: .09) : t.cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(widget.modern ? 22 : 8),
-        side: widget.modern
-            ? BorderSide(color: t.dividerColor.withValues(alpha: .18))
-            : BorderSide.none,
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(widget.modern ? 20 : 16),
-        child: child,
-      ),
+    Widget panel(Widget child, {bool featured = false}) => ModernCard(
+      highlighted: featured,
+      padding: const EdgeInsets.all(18),
+      child: child,
     );
     Widget block(Map item) {
       final text = local(item['text'], lang);
@@ -149,36 +139,21 @@ class _SettingsContentState extends State<SettingsContent> {
       builder: (context, snapshot) {
         final d = snapshot.data;
         final title = local(d?['title'], lang);
-        return Scaffold(
-          appBar: CustomAppBar(
-            title: title.isEmpty ? fallback.tr : title.tr,
-            isBackButtonExist: true,
-          ),
-          body: SafeArea(
-            top: false,
-            child: snapshot.connectionState != ConnectionState.done
-                ? const Center(child: CircularProgressIndicator())
+        return ModernScaffold(
+          title: title.isEmpty ? fallback.tr : title.tr,
+          body: snapshot.connectionState != ConnectionState.done
+                ? const ModernLoader()
                 : snapshot.hasError || d == null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Content unavailable'.tr),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: () => setState(() => data = load()),
-                            child: Text('Retry'.tr),
-                          ),
-                        ],
-                      ),
-                    ),
+                ? ModernErrorState(
+                    message: 'Content unavailable'.tr,
+                    onRetry: () => setState(() {
+                      data = load();
+                    }),
                   )
                 : Directionality(
                     textDirection: direction,
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                      padding: ModernStyle.page(context),
                       children: [
                         if (widget.module == 'about_us')
                           panel(
@@ -283,7 +258,6 @@ class _SettingsContentState extends State<SettingsContent> {
                       ],
                     ),
                   ),
-          ),
         );
       },
     );

@@ -1,11 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:nazar_e_alam/theme/light_theme.dart';
 import 'package:nazar_e_alam/theme/modern_light_theme.dart';
 import 'package:nazar_e_alam/util/dimensions.dart';
-import 'package:nazar_e_alam/util/styles.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 /// A selectable card for Settings → Appearance → Home Screen Layout.
 /// [previewBuilder] draws a small mockup of the layout (no image assets).
@@ -27,29 +27,24 @@ class HomeLayoutOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = isSelected
-        ? AppColorModern.emerald
-        : (Get.isDarkMode ? Colors.grey[800]! : Colors.grey[300]!);
+    final p = AppPalette.of(context);
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
+      haptic: true,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.base,
         margin: const EdgeInsets.only(bottom: Dimensions.PADDING_SIZE_SMALL),
         padding: const EdgeInsets.all(Dimensions.PADDING_SIZE_SMALL),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.RADIUS_LARGE),
-          border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
-          boxShadow: [
-            BoxShadow(
-              color: Get.isDarkMode
-                  ? Colors.black.withOpacity(0.2)
-                  : Colors.grey.withOpacity(0.12),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: isSelected
+              ? Color.alphaBlend(p.accentSoft, p.surface)
+              : p.surface,
+          borderRadius: ModernStyle.borderRadius,
+          border: Border.all(
+            color: isSelected ? p.accent : p.line,
+            width: isSelected ? 2 : 1,
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,30 +67,20 @@ class HomeLayoutOptionCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           title,
-                          style: robotoBold.copyWith(
-                            fontSize: Dimensions.FONT_SIZE_LARGE,
-                          ),
+                          style: AppType.title(p).copyWith(fontSize: 15),
                         ),
                       ),
                       Icon(
                         isSelected
                             ? Icons.check_circle
                             : Icons.radio_button_unchecked,
-                        color: isSelected
-                            ? AppColorModern.emerald
-                            : Theme.of(context).hintColor,
+                        color: isSelected ? p.accent : p.inkFaint,
                         size: 22,
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: robotoRegular.copyWith(
-                      fontSize: Dimensions.FONT_SIZE_SMALL,
-                      color: Theme.of(context).hintColor,
-                    ),
-                  ),
+                  Text(description, style: AppType.muted(p)),
                 ],
               ),
             ),

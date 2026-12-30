@@ -7,9 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nazar_e_alam/controller/prayer_time_controller.dart';
 import 'package:nazar_e_alam/helper/salat_waqt_service.dart';
 import 'package:nazar_e_alam/util/app_constants.dart';
-import 'package:nazar_e_alam/util/dimensions.dart';
+import 'package:nazar_e_alam/theme/app_design.dart';
 import 'package:nazar_e_alam/util/images.dart';
-import 'package:nazar_e_alam/util/styles.dart';
 import 'package:nazar_e_alam/view/base/loading_indicator.dart';
 
 class CustomCityDialog extends StatelessWidget {
@@ -18,13 +17,15 @@ class CustomCityDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prayerTimeController = Get.find<PrayerTimeController>();
-    // prayerTimeController.loadPrayerTimeSettings();
+
+    final p = AppPalette.of(context);
 
     return Center(
       child: AlertDialog(
-        backgroundColor: Get.isDarkMode ? Colors.grey[900] : Colors.white,
+        backgroundColor: p.bg,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Dimensions.RADIUS_DEFAULT),
+          borderRadius: BorderRadius.circular(22),
         ),
         contentPadding: EdgeInsets.zero,
         content: SizedBox(
@@ -37,9 +38,9 @@ class CustomCityDialog extends StatelessWidget {
                 padding: const EdgeInsets.all(12.0),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(context).hintColor.withOpacity(0.1),
+                    color: p.surfaceAlt,
                     borderRadius: BorderRadius.circular(
-                      Dimensions.RADIUS_SMALL,
+                      12,
                     ),
                   ),
                   child: TextField(
@@ -49,7 +50,7 @@ class CustomCityDialog extends StatelessWidget {
                       border: InputBorder.none,
                       prefixIcon: const Icon(Icons.search),
                       hintText: 'search'.tr,
-                      hintStyle: robotoRegular.copyWith(fontSize: 14),
+                      hintStyle: AppType.muted(p),
                     ),
                     onChanged: (value) =>
                         prayerTimeController.search.value = value,
@@ -67,9 +68,6 @@ class CustomCityDialog extends StatelessWidget {
                     // Automatic mode → no manual city. Clear any previously saved one.
                     await prefs.remove(AppConstants.saveCityName);
 
-                    // getLocation() already calls fetchPrayerTime() internally with
-                    // isManualPrayerTme: false and the current address, so don't call
-                    // fetchPrayerTime() here — it would double-fetch.
                     await prayerTimeController.getLocation();
                     Get.back();
                     SalatWaqtService.initializeSalatWaqt();
@@ -84,7 +82,7 @@ class CustomCityDialog extends StatelessWidget {
                         SvgPicture.asset(
                           Images.Icon_Location,
                           height: 20,
-                          color: Theme.of(context).hintColor,
+                          color: p.accent,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -93,12 +91,7 @@ class CustomCityDialog extends StatelessWidget {
                             children: [
                               Text(
                                 'my_location'.tr,
-                                style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.FONT_SIZE_LARGE,
-                                  color: Get.isDarkMode
-                                      ? Colors.white
-                                      : Colors.grey.shade900,
-                                ),
+                                style: AppType.body(p),
                               ),
                             ],
                           ),
@@ -108,7 +101,7 @@ class CustomCityDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              const Divider(thickness: 1.2),
+              Divider(height: 1, color: p.line),
 
               // City List
               Expanded(
@@ -132,16 +125,14 @@ class CustomCityDialog extends StatelessWidget {
                     return Center(
                       child: Text(
                         'no_data_found'.tr,
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.FONT_SIZE_LARGE,
-                        ),
+                        style: AppType.body(p),
                       ),
                     );
                   }
 
                   return ListView.separated(
                     itemCount: filteredList.length,
-                    separatorBuilder: (_, __) => const Divider(thickness: 0.7),
+                    separatorBuilder: (_, __) => Divider(height: 1, color: p.line),
                     itemBuilder: (context, index) {
                       final cityName = filteredList[index];
                       return Material(
@@ -174,18 +165,13 @@ class CustomCityDialog extends StatelessWidget {
                                 SvgPicture.asset(
                                   Images.Icon_Location,
                                   height: 20,
-                                  color: Theme.of(context).hintColor,
+                                  color: p.accent,
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Text(
                                     cityName,
-                                    style: robotoMedium.copyWith(
-                                      fontSize: Dimensions.FONT_SIZE_LARGE,
-                                      color: Get.isDarkMode
-                                          ? Colors.white
-                                          : Colors.grey.shade900,
-                                    ),
+                                    style: AppType.body(p),
                                   ),
                                 ),
                               ],

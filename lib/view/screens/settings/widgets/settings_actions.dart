@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:nazar_e_alam/view/base/custom_snackbar.dart';
+import 'package:nazar_e_alam/view/base/modern/modern_components.dart';
 
 class SettingsActions {
   static const youtube = 'https://www.youtube.com/@khankaheintekhabiya';
@@ -37,8 +38,17 @@ class SettingsActions {
     final box = context.findRenderObject();
     try {
       // ignore: deprecated_member_use
+      final about = modernText([
+        'Assalamu alaikum! I use Nazar e Aalam: Quran, prayer times, duas, dhikr, namaz guide, Qibla compass and more in one app. Try it:',
+        'अस्सलामु अलैकुम! मैं Nazar e Aalam ऐप इस्तेमाल करता हूँ: क़ुरआन, नमाज़ के वक़्त, दुआ, ज़िक्र, नमाज़ का तरीक़ा, क़िब्ला कम्पास और बहुत कुछ। आप भी आज़माएँ:',
+        'અસ્સલામુ અલયકુમ! હું Nazar e Aalam એપ વાપરું છું: કુરઆન, નમાઝનો સમય, દુઆ, ઝિક્ર, નમાઝની રીત, કિબ્લા કંપાસ અને ઘણું બધું. તમે પણ અજમાવો:',
+        'السلام علیکم! میں Nazar e Aalam ایپ استعمال کرتا ہوں: قرآن، اوقاتِ نماز، دعائیں، ذکر، طریقۂ نماز، قبلہ نما اور بہت کچھ۔ آپ بھی آزمائیں:',
+        'السلام عليكم! أستخدم تطبيق Nazar e Aalam: القرآن ومواقيت الصلاة والأدعية والأذكار وتعليم الصلاة واتجاه القبلة وغير ذلك. جرّبه:',
+        'Assalamu alaikum! Ninatumia Nazar e Aalam: Quran, nyakati za sala, dua, dhikri, mwongozo wa sala, dira ya Qibla na zaidi katika programu moja. Ijaribu:',
+      ]);
       await Share.share(
-        url,
+        '$about\n\n$url',
+        subject: 'Nazar e Aalam',
         sharePositionOrigin: box is RenderBox && box.hasSize
             ? box.localToGlobal(Offset.zero) & box.size
             : null,

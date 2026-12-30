@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:nazar_e_alam/data/model/quran_reading_data.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nazar_e_alam/controller/quran_controller.dart';
@@ -69,7 +70,7 @@ class _ModernJuzListWidgetState extends State<ModernJuzListWidget>
           if (data.isEmpty) {
             return ModernEmptyState(
               icon: Icons.auto_stories_outlined,
-              title: 'juz_list'.tr,
+              title: paraListTitle,
               subtitle: 'no_data_found'.tr,
             );
           }
@@ -80,7 +81,7 @@ class _ModernJuzListWidgetState extends State<ModernJuzListWidget>
             builders.add(
               (context) => _buildJuzHeader(
                 context,
-                '${juz.juzTranslateName}: ${juz.juzNumber}',
+                '$paraWord ${juz.juzNumber}',
               ),
             );
 
